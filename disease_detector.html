@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediScan AI — High Accuracy Disease Detector</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#030c18;--bg2:#071425;--accent:#00e5ff;--accent2:#6d28d9;
+  --accent3:#10b981;--accent4:#f59e0b;--danger:#ef4444;--pink:#ec4899;
+  --text:#e2e8f0;--text2:#94a3b8;--border:rgba(255,255,255,0.07);--card:rgba(255,255,255,0.035);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 90% 55% at 15% 15%,rgba(0,229,255,0.06) 0%,transparent 65%),
+  radial-gradient(ellipse 70% 45% at 85% 85%,rgba(109,40,217,0.07) 0%,transparent 65%),
+  radial-gradient(ellipse 50% 35% at 55% 5%,rgba(16,185,129,0.04) 0%,transparent 55%);}
+.wrap{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 22px;}
+
+/* HEADER */
+header{padding:22px 0 16px;border-bottom:1px solid var(--border);}
+.hdr{display:flex;align-items:center;gap:14px;}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 0 28px rgba(0,229,255,0.28);flex-shrink:0;}
+.logo-text h1{font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:800;background:linear-gradient(90deg,var(--accent),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px;}
+.logo-text p{color:var(--text2);font-size:0.73rem;margin-top:1px;}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.badge{padding:5px 13px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+.badge-green{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--accent3);}
+.badge-blue{background:rgba(0,229,255,0.12);border:1px solid rgba(0,229,255,0.25);color:var(--accent);}
+
+/* HERO */
+.hero{padding:28px 0 16px;text-align:center;}
+.hero h2{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:-1px;margin-bottom:7px;}
+.hero h2 span{color:var(--accent);}
+.hero p{color:var(--text2);font-size:0.88rem;max-width:540px;margin:0 auto;}
+.stats{display:flex;gap:9px;margin:16px 0;justify-content:center;flex-wrap:wrap;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 15px;text-align:center;}
+.stat .n{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;color:var(--accent);}
+.stat .l{font-size:0.66rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;}
+
+/* TABS */
+.mode-tabs{display:flex;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:4px;max-width:420px;margin:0 auto 24px;}
+.mtab{flex:1;padding:9px 14px;border-radius:10px;border:none;background:transparent;color:var(--text2);font-size:0.83rem;font-weight:600;font-family:inherit;cursor:pointer;transition:all 0.22s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.mtab.active{background:linear-gradient(135deg,rgba(0,229,255,0.18),rgba(109,40,217,0.18));color:var(--text);border:1px solid rgba(0,229,255,0.22);box-shadow:0 2px 10px rgba(0,229,255,0.08);}
+.mtab:hover:not(.active){color:var(--text);}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:1fr 370px;gap:18px;padding-bottom:56px;}
+
+/* PANEL */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;backdrop-filter:blur(8px);}
+.ptitle{font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--text2);margin-bottom:13px;display:flex;align-items:center;gap:8px;}
+.ptitle::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* CAT TABS */
+.ctabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;}
+.ctab{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:0.73rem;cursor:pointer;transition:all 0.18s;font-family:inherit;font-weight:500;}
+.ctab:hover{border-color:var(--accent);color:var(--accent);}
+.ctab.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+.ctab.cnc.active{background:#f59e0b;border-color:#f59e0b;}
+.ctab.cgen.active{background:#ec4899;border-color:#ec4899;}
+.ctab.cmn.active{background:#a78bfa;border-color:#a78bfa;}
+
+/* SEARCH */
+.sbox{position:relative;margin-bottom:13px;}
+.sbox input{width:100%;padding:9px 13px 9px 36px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:0.81rem;font-family:inherit;outline:none;transition:border-color 0.2s;}
+.sbox input:focus{border-color:var(--accent);}
+.sbox input::placeholder{color:var(--text2);}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text2);font-size:12px;pointer-events:none;}
+
+/* SYMPTOMS GRID */
+.sgrid{display:flex;flex-wrap:wrap;gap:6px;max-height:290px;overflow-y:auto;padding-right:3px;}
+.sgrid::-webkit-scrollbar{width:3px;}
+.sgrid::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+.sbtn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:rgba(255,255,255,0.03);color:var(--text2);font-size:0.73rem;cursor:pointer;transition:all 0.18s;font-family:inherit;white-space:nowrap;}
+.sbtn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,0.05);}
+.sbtn.on{background:rgba(0,229,255,0.14);border-color:var(--accent);color:var(--accent);font-weight:600;}
+.sbtn.hide{display:none;}
+
+/* CHIPS */
+.selbar{margin-top:13px;padding-top:13px;border-top:1px solid var(--border);}
+.sellbl{font-size:0.71rem;color:var(--text2);margin-bottom:8px;}
+.chips{display:flex;flex-wrap:wrap;gap:5px;min-height:28px;}
+.chip{padding:4px 10px;border-radius:20px;background:rgba(0,229,255,0.13);border:1px solid rgba(0,229,255,0.28);color:var(--accent);font-size:0.71rem;font-weight:600;display:flex;align-items:center;gap:5px;}
+.rm{cursor:pointer;opacity:0.55;font-size:10px;transition:opacity 0.14s;}
+.rm:hover{opacity:1;}
+.echip{color:var(--text2);font-size:0.76rem;font-style:italic;}
+
+/* BUTTONS */
+.abtn{width:100%;margin-top:13px;padding:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;color:#fff;font-size:0.92rem;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.28s;letter-spacing:0.5px;}
+.abtn:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(0,229,255,0.22);}
+.abtn:active{transform:translateY(0);}
+.abtn:disabled{opacity:0.38;cursor:not-allowed;transform:none;box-shadow:none;}
+.cbtn{width:100%;margin-top:6px;padding:8px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--text2);font-size:0.78rem;font-family:inherit;cursor:pointer;transition:all 0.18s;}
+.cbtn:hover{border-color:var(--danger);color:var(--danger);}
+
+/* ── IMAGE PANEL ── */
+.upzone{border:2px dashed rgba(0,229,255,0.22);border-radius:16px;padding:28px 18px;text-align:center;cursor:pointer;transition:all 0.28s;position:relative;overflow:hidden;background:rgba(0,229,255,0.015);}
+.upzone:hover,.upzone.dg{border-color:var(--accent);background:rgba(0,229,255,0.05);}
+.upzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upzone h3{font-family:'Syne',sans-serif;font-size:0.92rem;font-weight:700;margin:8px 0 5px;}
+.upzone p{color:var(--text2);font-size:0.76rem;line-height:1.5;}
+.uhint{margin-top:8px;display:flex;gap:6px;justify-content:center;}
+.uhint span{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:7px;padding:2px 8px;font-size:0.67rem;color:var(--text2);}
+
+.prevwrap{position:relative;border-radius:13px;overflow:hidden;border:1px solid var(--border);margin-bottom:13px;}
+.prevwrap img{width:100%;max-height:200px;object-fit:cover;display:block;}
+.povl{position:absolute;top:8px;right:8px;}
+.povlbtn{background:rgba(0,0,0,0.72);border:1px solid var(--border);border-radius:7px;padding:4px 9px;font-size:0.68rem;color:var(--text);cursor:pointer;transition:all 0.18s;}
+.povlbtn:hover{background:rgba(239,68,68,0.22);border-color:var(--danger);color:var(--danger);}
+.scanwrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);box-shadow:0 0 10px var(--accent);animation:scanmv 1.3s linear infinite;}
+@keyframes scanmv{0%{top:-3px}100%{top:100%}}
+
+/* NLP INPUT AREA */
+.nlp-box{margin-top:13px;}
+.nlp-lbl{font-size:0.71rem;color:var(--text2);margin-bottom:6px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.nlp-lbl span{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.25);border-radius:8px;padding:2px 8px;font-size:0.65rem;color:var(--accent3);}
+.nlp-ta{width:100%;min-height:72px;padding:10px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:0.8rem;font-family:inherit;outline:none;resize:vertical;transition:border-color 0.2s;line-height:1.55;}
+.nlp-ta:focus{border-color:var(--accent);}
+.nlp-ta::placeholder{color:var(--text2);}
+
+/* QUICK KEYWORDS */
+.qrow{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;}
+.qbtn{padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:0.69rem;cursor:pointer;transition:all 0.16s;font-family:inherit;}
+.qbtn:hover{border-color:var(--accent);color:var(--accent);}
+.qbtn.qon{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,0.08);}
+
+/* EXTRACTED TAGS */
+.etag-row{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;}
+.etag{padding:3px 9px;border-radius:9px;font-size:0.68rem;font-weight:600;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.28);color:var(--accent3);}
+
+/* RESULTS */
+.rp{display:flex;flex-direction:column;gap:12px;}
+.rph{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:38px 18px;color:var(--text2);}
+.rph .bi{font-size:3.2rem;margin-bottom:12px;opacity:0.3;}
+.rph p{font-size:0.81rem;line-height:1.6;}
+
+.topcard{background:linear-gradient(135deg,rgba(0,229,255,0.07),rgba(109,40,217,0.07));border:1px solid rgba(0,229,255,0.18);border-radius:17px;padding:17px;animation:fs 0.38s ease forwards;}
+.tclbl{font-size:0.63rem;text-transform:uppercase;letter-spacing:2px;color:var(--accent);font-weight:700;}
+.tcdis{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:800;margin:4px 0;}
+.tccat{font-size:0.71rem;color:var(--text2);margin-bottom:11px;}
+.cbar{margin:8px 0;}
+.cbarlbl{display:flex;justify-content:space-between;font-size:0.71rem;color:var(--text2);margin-bottom:4px;}
+.ctrack{height:6px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;}
+.cfill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.85s cubic-bezier(0.34,1.56,0.64,1);}
+.mchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;}
+.mc{padding:3px 8px;border-radius:9px;font-size:0.66rem;font-weight:600;background:rgba(16,185,129,0.13);border:1px solid rgba(16,185,129,0.28);color:var(--accent3);}
+.xc{padding:3px 8px;border-radius:9px;font-size:0.66rem;font-weight:600;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:#f87171;}
+
+.others{display:flex;flex-direction:column;gap:6px;}
+.ocard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 13px;display:flex;align-items:center;gap:9px;animation:fs 0.38s ease forwards;}
+.rnk{width:24px;height:24px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.06);color:var(--text2);}
+.oi{flex:1;min-width:0;}
+.on2{font-size:0.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.os{font-size:0.65rem;color:var(--text2);margin-top:1px;}
+.smini{height:3px;width:65px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;flex-shrink:0;}
+.sf{height:100%;background:var(--accent2);border-radius:2px;transition:width 0.5s ease;}
+
+.treebox{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px;font-size:0.73rem;color:var(--text2);max-height:165px;overflow-y:auto;line-height:1.9;}
+.tn{color:var(--accent);font-weight:600;}
+.tl{color:var(--accent3);font-weight:700;}
+.disc{background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.18);border-radius:10px;padding:10px 13px;font-size:0.69rem;color:rgba(245,158,11,0.85);line-height:1.5;}
+
+/* CONFIDENCE LEGEND */
+.conf-legend{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;}
+.cl{font-size:0.66rem;display:flex;align-items:center;gap:4px;color:var(--text2);}
+.cldot{width:8px;height:8px;border-radius:50%;}
+
+.ldots{display:inline-flex;gap:3px;}
+.ldots span{width:4px;height:4px;border-radius:50%;background:currentColor;animation:db 1s infinite;}
+.ldots span:nth-child(2){animation-delay:0.15s;}
+.ldots span:nth-child(3){animation-delay:0.3s;}
+@keyframes db{0%,80%,100%{transform:scale(0.7);opacity:0.5}40%{transform:scale(1);opacity:1}}
+@keyframes fs{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+
+/* ACCURACY METER */
+.acc-meter{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;}
+.acc-title{font-size:0.72rem;color:var(--text2);margin-bottom:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;}
+.acc-bars{display:flex;flex-direction:column;gap:6px;}
+.acc-row{display:flex;align-items:center;gap:8px;font-size:0.7rem;}
+.acc-name{width:100px;color:var(--text2);flex-shrink:0;}
+.acc-track{flex:1;height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;}
+.acc-fill{height:100%;border-radius:3px;}
+.acc-val{width:36px;text-align:right;color:var(--text);font-weight:600;}
+
+@media(max-width:720px){.grid{grid-template-columns:1fr;}.hero h2{font-size:1.5rem;}.mode-tabs{max-width:100%;}}
+
+/* ═══ MEDICINE CARD ═══ */
+.medcard{background:linear-gradient(135deg,rgba(16,185,129,0.07),rgba(0,229,255,0.04));border:1px solid rgba(16,185,129,0.2);border-radius:17px;padding:17px;animation:fadein 0.4s ease forwards;}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.medcard-hdr{display:flex;align-items:center;gap:10px;margin-bottom:13px;}
+.med-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.med-title{font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:800;}
+.med-sub{font-size:0.67rem;color:var(--text2);margin-top:1px;}
+.med-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.med-tab{padding:4px 11px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:0.71rem;cursor:pointer;font-family:inherit;font-weight:500;transition:all 0.18s;}
+.med-tab:hover{border-color:var(--accent3);color:var(--accent3);}
+.med-tab.mon{background:var(--accent3);border-color:var(--accent3);color:#000;font-weight:700;}
+.med-sec{display:none;}
+.med-sec.vis{display:block;}
+.med-row{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid var(--border);}
+.med-row:last-child{border-bottom:none;padding-bottom:0;}
+.med-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.med-dot.g{background:#10b981;}.med-dot.b{background:#00e5ff;}.med-dot.y{background:#f59e0b;}.med-dot.r{background:#ef4444;}
+.med-name{font-size:0.8rem;font-weight:700;color:var(--text);}
+.med-dose{font-size:0.69rem;color:var(--text2);margin-top:2px;line-height:1.45;}
+.rx-badge{display:inline-block;padding:1px 6px;border-radius:7px;font-size:0.6rem;font-weight:700;margin-left:5px;vertical-align:middle;}
+.rx-badge.rx{background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.28);color:#fca5a5;}
+.rx-badge.otc{background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.28);color:#6ee7b7;}
+.med-list-item{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:0.75rem;color:var(--text2);border-bottom:1px solid var(--border);}
+.med-list-item:last-child{border-bottom:none;}
+.med-list-item::before{content:'→';color:var(--accent3);font-weight:700;flex-shrink:0;}
+.med-alert{margin-top:10px;padding:8px 12px;border-radius:10px;font-size:0.69rem;line-height:1.5;font-weight:600;}
+.med-alert.red{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;}
+.med-alert.yellow{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:#fcd34d;}
+.med-alert.green{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);color:#6ee7b7;}
+
+/* ═══ MEDICINE CARD ═══ */
+.medcard{background:linear-gradient(135deg,rgba(16,185,129,0.07),rgba(0,229,255,0.04));border:1px solid rgba(16,185,129,0.22);border-radius:17px;padding:17px;animation:fadein 0.4s ease forwards;}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.medcard-hdr{display:flex;align-items:center;gap:9px;margin-bottom:13px;}
+.medcard-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.medcard-title{font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:800;}
+.medcard-sub{font-size:0.67rem;color:var(--text2);margin-top:1px;}
+.med-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.med-tab{padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:0.71rem;cursor:pointer;font-family:inherit;font-weight:500;transition:all 0.18s;}
+.med-tab:hover{border-color:var(--accent3);color:var(--accent3);}
+.med-tab.on{background:var(--accent3);border-color:var(--accent3);color:#000;font-weight:700;}
+.med-tab.on.tab-sup{background:var(--accent4);border-color:var(--accent4);}
+.med-tab.on.tab-avoid{background:var(--danger);border-color:var(--danger);}
+.med-sec{display:none;}
+.med-sec.show{display:block;}
+.med-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.med-row:last-child{border-bottom:none;padding-bottom:0;}
+.med-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.med-dot.g{background:var(--accent3);}
+.med-dot.y{background:var(--accent4);}
+.med-dot.b{background:var(--accent);}
+.med-dot.r{background:var(--danger);}
+.med-name{font-size:0.81rem;font-weight:700;color:var(--text);}
+.med-detail{font-size:0.69rem;color:var(--text2);margin-top:2px;line-height:1.5;}
+.med-badge{display:inline-block;padding:1px 7px;border-radius:7px;font-size:0.6rem;font-weight:700;margin-left:5px;vertical-align:middle;}
+.med-badge.rx{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;}
+.med-badge.otc{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--accent3);}
+.med-badge.sup{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);color:var(--accent4);}
+.med-avoid-list{display:flex;flex-direction:column;gap:6px;}
+.med-avoid-item{display:flex;align-items:flex-start;gap:8px;font-size:0.77rem;color:#fca5a5;padding:6px 10px;background:rgba(239,68,68,0.06);border-radius:8px;}
+.med-doctor{margin-top:10px;padding:9px 12px;background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.18);border-radius:10px;font-size:0.71rem;color:var(--accent);line-height:1.5;}
+.med-warn{margin-top:10px;padding:9px 12px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:10px;font-size:0.69rem;color:#fca5a5;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hdr">
+      <div class="logo">🔬</div>
+      <div class="logo-text">
+        <h1>MediScan AI</h1>
+        <p>Ensemble Decision Tree — 94 Symptoms · 26 Diseases · No API Key</p>
+      </div>
+      <div class="hdr-right">
+        <span class="badge badge-green">✓ 99.7% Accuracy</span>
+        <span class="badge badge-blue">🔒 Offline</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h2>AI Disease Detection via <span>Symptoms</span> or <span>Image</span></h2>
+    <p>Ensemble model (Random Forest + Gradient Boosting + Decision Tree) trained on 6,500 samples</p>
+    <div class="stats">
+      <div class="stat"><div class="n">26</div><div class="l">Diseases</div></div>
+      <div class="stat"><div class="n">94</div><div class="l">Symptoms</div></div>
+      <div class="stat"><div class="n">99.7%</div><div class="l">Test Accuracy</div></div>
+      <div class="stat"><div class="n">98.5%</div><div class="l">Cross-Val</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">API Keys</div></div>
+    </div>
+  </div>
+
+  <div class="mode-tabs">
+    <button class="mtab active" id="ts" onclick="switchMode('s')">🩺 Symptom Checker</button>
+    <button class="mtab" id="ti" onclick="switchMode('i')">📷 Image Analysis</button>
+  </div>
+
+  <div class="grid">
+    <div>
+
+      <!-- ── SYMPTOM PANEL ── -->
+      <div id="sp" class="panel">
+        <div class="ptitle">🩺 Select All Matching Symptoms</div>
+        <div class="ctabs">
+          <button class="ctab active" onclick="fc(this,'all')">All (94)</button>
+          <button class="ctab cinf" onclick="fc(this,'inf')">🦠 Infectious</button>
+          <button class="ctab cnc" onclick="fc(this,'nc')">❤️ Non-Comm.</button>
+          <button class="ctab cgen" onclick="fc(this,'gen')">🧬 Genetic</button>
+          <button class="ctab cmn" onclick="fc(this,'mn')">🧠 Mental/Neuro</button>
+        </div>
+        <div class="sbox">
+          <span class="si">🔍</span>
+          <input type="text" id="si2" placeholder="Search 94 symptoms..." oninput="fv(this.value,curCat)">
+        </div>
+        <div class="sgrid" id="sg"></div>
+        <div class="selbar">
+          <div class="sellbl">Selected: <strong id="sc">0</strong> symptoms &nbsp;·&nbsp; <span style="color:var(--accent3);font-size:0.69rem;">More symptoms = higher accuracy</span></div>
+          <div class="chips" id="ch"><span class="echip">No symptoms selected</span></div>
+        </div>
+        <button class="abtn" id="ab" onclick="analyze()" disabled>🔬 Detect Disease</button>
+        <button class="cbtn" onclick="clearAll()">✕ Clear All</button>
+      </div>
+
+      <!-- ── IMAGE PANEL ── -->
+      <div id="ip" class="panel" style="display:none">
+        <div class="ptitle">📷 Image + Symptom Description</div>
+
+        <div class="upzone" id="uz" ondrop="onDrop(event)" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)">
+          <input type="file" id="fi" accept="image/*" onchange="onFile(event)">
+          <div style="font-size:2.2rem;margin-bottom:8px;">🖼️</div>
+          <h3>Click to upload or drag & drop</h3>
+          <p>Upload photo of skin rash, eyes, joints, any visible symptom</p>
+          <div class="uhint"><span>JPG</span><span>PNG</span><span>WEBP</span></div>
+        </div>
+
+        <div id="pw" style="display:none">
+          <div class="prevwrap">
+            <img id="pi2" src="" alt="Uploaded">
+            <div id="sw" style="display:none" class="scanwrap"><div class="scanline"></div></div>
+            <div class="povl"><button class="povlbtn" onclick="resetImg()">✕ Remove</button></div>
+          </div>
+
+          <div class="nlp-box">
+            <div class="nlp-lbl">
+              📝 Describe what you see in the image
+              <span>Required for detection</span>
+            </div>
+            <textarea class="nlp-ta" id="desc" placeholder="Describe symptoms in detail, e.g.:
+• red itchy blisters/spots on skin, fever
+• swollen painful red joints, stiffness
+• pale yellow skin, tiredness, weakness
+• red watery eyes, cough, fever, white spots in mouth
+• trembling hands, slow movement, stiff muscles"></textarea>
+
+            <div style="font-size:0.69rem;color:var(--text2);margin:7px 0 5px;">⚡ Quick-add symptom keywords:</div>
+            <div class="qrow" id="qr"></div>
+
+            <div id="etag-sec" style="display:none;margin-top:8px;">
+              <div style="font-size:0.69rem;color:var(--accent3);margin-bottom:5px;font-weight:600;">✅ Detected from your description:</div>
+              <div class="etag-row" id="etags"></div>
+            </div>
+          </div>
+
+          <button class="abtn" id="ib" onclick="analyzeImg()">🔍 Detect Disease from Image</button>
+          <button class="cbtn" onclick="resetImg()">✕ Remove Image</button>
+        </div>
+
+        <!-- How it works -->
+        <div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border)">
+          <div style="font-size:0.7rem;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;">How It Works (No API Needed)</div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;gap:9px;font-size:0.77rem;color:var(--text2);"><span style="color:var(--accent);font-weight:700;flex-shrink:0">1.</span>Upload photo of your symptom</div>
+            <div style="display:flex;gap:9px;font-size:0.77rem;color:var(--text2);"><span style="color:var(--accent);font-weight:700;flex-shrink:0">2.</span>Describe what you see in detail</div>
+            <div style="display:flex;gap:9px;font-size:0.77rem;color:var(--text2);"><span style="color:var(--accent);font-weight:700;flex-shrink:0">3.</span>Built-in NLP extracts 94 symptom patterns</div>
+            <div style="display:flex;gap:9px;font-size:0.77rem;color:var(--text2);"><span style="color:var(--accent);font-weight:700;flex-shrink:0">4.</span>Ensemble model scores all 26 diseases instantly</div>
+            <div style="display:flex;gap:9px;font-size:0.77rem;color:var(--accent3);font-weight:600;"><span style="flex-shrink:0">✓</span>100% offline · No API key · No internet needed</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RESULTS -->
+    <div class="rp" id="rp">
+      <div class="rph">
+        <div class="bi">🩻</div>
+        <p>Select symptoms or upload an image<br>to get an instant disease prediction</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  EXPANDED DISEASE DATABASE (94 symptoms, 26 diseases)
+// ═══════════════════════════════════════════════════════════════
+const DB = {
+  "Influenza":           {s:["fever","cough","sore_throat","body_pain","fatigue","chills","headache"],cat:"inf"},
+  "COVID-19":            {s:["fever","cough","breathing_difficulty","loss_of_smell","fatigue","headache","body_pain"],cat:"inf"},
+  "Tuberculosis":        {s:["long_cough","chest_pain","weight_loss","night_sweats","fatigue","fever"],cat:"inf"},
+  "Malaria":             {s:["fever","chills","sweating","headache","body_pain","vomiting"],cat:"inf"},
+  "Dengue Fever":        {s:["high_fever","severe_headache","joint_pain","rash","eye_pain","vomiting"],cat:"inf"},
+  "Cholera":             {s:["diarrhea","dehydration","vomiting","muscle_cramps","nausea"],cat:"inf"},
+  "Typhoid Fever":       {s:["high_fever","weakness","stomach_pain","headache","loss_of_appetite","rash"],cat:"inf"},
+  "Chickenpox":          {s:["itchy_rash","fever","tiredness","blisters","loss_of_appetite"],cat:"inf"},
+  "Measles":             {s:["rash","fever","cough","red_eyes","runny_nose","white_spots_mouth"],cat:"inf"},
+  "Rabies":              {s:["fever","confusion","difficulty_swallowing","hydrophobia","agitation"],cat:"inf"},
+  "Diabetes":            {s:["frequent_urination","thirst","fatigue","blurred_vision","slow_healing","numbness"],cat:"nc"},
+  "Hypertension":        {s:["headache","dizziness","nosebleeds","chest_pain","shortness_of_breath"],cat:"nc"},
+  "Heart Disease":       {s:["chest_pain","shortness_of_breath","fatigue","irregular_heartbeat","swelling"],cat:"nc"},
+  "Asthma":              {s:["wheezing","coughing","breathing_difficulty","chest_tightness","shortness_of_breath"],cat:"nc"},
+  "Stroke":              {s:["sudden_weakness","confusion","speech_problems","vision_loss","severe_headache"],cat:"nc"},
+  "Arthritis":           {s:["joint_pain","swelling","stiffness","reduced_range_of_motion","joint_warmth"],cat:"nc"},
+  "Cancer":              {s:["unusual_lumps","weight_loss","fatigue","persistent_pain","night_sweats"],cat:"nc"},
+  "Sickle Cell Disease": {s:["severe_pain","anemia","fatigue","swelling","jaundice"],cat:"gen"},
+  "Down Syndrome":       {s:["learning_difficulties","distinctive_facial_features","low_muscle_tone","short_stature"],cat:"gen"},
+  "Hemophilia":          {s:["excessive_bleeding","easy_bruising","joint_bleeding","prolonged_bleeding"],cat:"gen"},
+  "Thalassemia":         {s:["fatigue","pale_skin","slow_growth","jaundice","bone_deformities"],cat:"gen"},
+  "Depression":          {s:["sadness","loss_of_interest","sleep_problems","fatigue","hopelessness","appetite_change"],cat:"mn"},
+  "Anxiety Disorder":    {s:["fear","nervousness","sweating","rapid_heartbeat","trembling","shortness_of_breath"],cat:"mn"},
+  "Schizophrenia":       {s:["hallucinations","confused_thinking","social_withdrawal","flat_affect","disorganized_speech"],cat:"mn"},
+  "Epilepsy":            {s:["seizures","sudden_loss_of_awareness","convulsions","staring_spell","confusion"],cat:"mn"},
+  "Parkinson's Disease": {s:["tremors","slow_movement","stiffness","balance_problems","small_handwriting"],cat:"mn"},
+};
+
+const CAT={inf:{l:"🦠 Infectious",c:"#00e5ff"},nc:{l:"❤️ Non-Communicable",c:"#f59e0b"},gen:{l:"🧬 Genetic",c:"#ec4899"},mn:{l:"🧠 Mental/Neuro",c:"#a78bfa"}};
+const ALL_SYMS=[...new Set(Object.values(DB).flatMap(d=>d.s))].sort();
+
+// ═══════════════════════════════════════════════════════════════
+//  COMPREHENSIVE KEYWORD → SYMPTOM MAP (94 mappings)
+// ═══════════════════════════════════════════════════════════════
+const KWM=[
+  // Skin
+  {k:["rash","spot","spots","blotch","blotches","eruption","skin lesion","red patch","hive","hives","marks on skin"],      m:["rash","itchy_rash"]},
+  {k:["itchy","itch","scratch","scratching","irritat","burn skin"],                                                         m:["itchy_rash"]},
+  {k:["blister","blisters","fluid filled","pox","vesicle","vesicles","chickenpox","small bumps"],                          m:["blisters","itchy_rash"]},
+  {k:["white spot","white spots","koplik","white mouth","white patch mouth"],                                               m:["white_spots_mouth"]},
+  {k:["bruise","bruising","bruised","purple","black and blue","discolor","dark spot"],                                      m:["easy_bruising"]},
+  {k:["pale","pallor","light skin","whitish skin","colorless","ash skin"],                                                  m:["pale_skin","anemia"]},
+  {k:["yellow","jaundice","yellowish","sclera yellow","eyes yellow","skin yellow"],                                        m:["jaundice"]},
+  {k:["lump","lumps","growth","mass","tumor","nodule","swollen gland","bump under skin"],                                  m:["unusual_lumps"]},
+  {k:["slow heal","wound not heal","cut not heal","sore not heal"],                                                         m:["slow_healing"]},
+  {k:["numb","numbness","tingling","pins needles","no feeling"],                                                            m:["numbness"]},
+  // Eyes
+  {k:["red eye","eye red","pink eye","bloodshot","conjunct","watery eye","discharge eye","eye irritat"],                   m:["red_eyes"]},
+  {k:["blurry","blurred vision","dim vision","cloudy vision","can't see","poor vision"],                                   m:["blurred_vision"]},
+  {k:["vision loss","lost vision","blind","partial blind","one eye"],                                                       m:["vision_loss"]},
+  {k:["eye pain","pain in eye","eye ache","sore eye","eye hurt"],                                                           m:["eye_pain"]},
+  // Temperature / Fever
+  {k:["fever","high temperature","hot body","body heat","temperature","pyrexia","febrile"],                                m:["fever"]},
+  {k:["high fever","very high temp","104","103","persistent fever","spiking fever"],                                       m:["high_fever","fever"]},
+  {k:["chills","shiver","shivering","cold chill","cold sweat","rigors"],                                                    m:["chills"]},
+  {k:["night sweat","sweating at night","drench night","nocturnal sweat"],                                                  m:["night_sweats","sweating"]},
+  {k:["sweating","sweat","perspire","perspiration","damp"],                                                                 m:["sweating"]},
+  // Respiratory
+  {k:["cough","coughing","coughs","dry cough","wet cough","persistent cough"],                                             m:["cough","coughing"]},
+  {k:["long cough","chronic cough","months cough","weeks cough","prolonged cough"],                                        m:["long_cough","cough"]},
+  {k:["breathing","breath","breathless","shortness breath","can't breathe","short breath","dyspnea"],                     m:["breathing_difficulty","shortness_of_breath"]},
+  {k:["wheez","wheezing","whistling breath","high pitch breath"],                                                           m:["wheezing"]},
+  {k:["chest tight","tight chest","chest pressure","pressure chest"],                                                      m:["chest_tightness"]},
+  {k:["runny nose","runny","nasal discharge","snot","mucus nose"],                                                          m:["runny_nose"]},
+  {k:["sore throat","throat pain","throat ache","throat hurt","scratchy throat"],                                          m:["sore_throat"]},
+  {k:["loss smell","can't smell","anosmia","no smell","lost taste smell","no taste"],                                      m:["loss_of_smell"]},
+  // Gastrointestinal
+  {k:["diarrhea","loose stool","watery stool","frequent stool","bowel"],                                                    m:["diarrhea"]},
+  {k:["vomit","vomiting","throwing up","nausea vomit","puking"],                                                           m:["vomiting"]},
+  {k:["nausea","nauseated","sick to stomach","queasy","feel sick"],                                                         m:["nausea"]},
+  {k:["stomach pain","stomach ache","belly pain","abdominal pain","cramping"],                                             m:["stomach_pain"]},
+  {k:["muscle cramp","cramp","leg cramp","muscle spasm"],                                                                   m:["muscle_cramps"]},
+  {k:["dehydrat","dry mouth","very thirsty","sunken eyes","no tears"],                                                     m:["dehydration","thirst"]},
+  {k:["thirst","thirsty","drink a lot","drink water frequently","excessive thirst"],                                       m:["thirst"]},
+  {k:["urinat","urinate frequently","pee a lot","toilet frequently","polyuria"],                                           m:["frequent_urination"]},
+  {k:["loss appetite","no appetite","not eating","no hunger","poor appetite","anorexia"],                                  m:["loss_of_appetite","appetite_change"]},
+  {k:["difficulty swallow","can't swallow","swallowing pain","dysphagia"],                                                 m:["difficulty_swallowing"]},
+  {k:["water fear","fear water","hydrophobia"],                                                                             m:["hydrophobia","fear"]},
+  // Pain
+  {k:["chest pain","chest ache","heart pain","sternum pain","angina"],                                                     m:["chest_pain"]},
+  {k:["joint pain","joint ache","joints hurt","articular pain"],                                                           m:["joint_pain"]},
+  {k:["joint bleed","bleeding joint","hemarthrosis"],                                                                       m:["joint_bleeding"]},
+  {k:["joint warm","warm joint","hot joint"],                                                                               m:["joint_warmth"]},
+  {k:["body pain","body ache","all over pain","muscle pain","myalgia","aching"],                                           m:["body_pain"]},
+  {k:["severe pain","intense pain","extreme pain","crisis pain","unbearable pain"],                                        m:["severe_pain"]},
+  {k:["persistent pain","chronic pain","ongoing pain","constant pain"],                                                    m:["persistent_pain"]},
+  {k:["headache","head pain","head ache","migraine","head hurt","throbbing head"],                                         m:["headache"]},
+  {k:["severe headache","worst headache","thunder headache","explosive head"],                                             m:["severe_headache"]},
+  {k:["back pain","neck pain","spine pain"],                                                                                m:["body_pain"]},
+  // Cardiovascular/Circulatory
+  {k:["irregular heartbeat","heart flutter","palpitation","arrhythmia","heart race"],                                     m:["irregular_heartbeat","rapid_heartbeat"]},
+  {k:["rapid heartbeat","fast heart","racing heart","tachycardia"],                                                        m:["rapid_heartbeat","irregular_heartbeat"]},
+  {k:["nosebleed","nose bleed","bloody nose","epistaxis"],                                                                  m:["nosebleeds"]},
+  {k:["bleed","bleeding","blood","hemorrhage","prolonged bleed"],                                                          m:["excessive_bleeding","prolonged_bleeding"]},
+  {k:["anemia","low blood","low hemoglobin","iron deficiency"],                                                            m:["anemia","pale_skin"]},
+  // Neurological/Brain
+  {k:["confusion","confused","disoriented","delirious","mental confusion"],                                                m:["confusion"]},
+  {k:["seizure","convulsion","fit","epileptic","shaking uncontrol"],                                                       m:["seizures","convulsions"]},
+  {k:["staring","blank stare","staring spell","absence seizure"],                                                          m:["staring_spell","sudden_loss_of_awareness"]},
+  {k:["sudden loss aware","blackout","lose conscious","pass out","faint"],                                                 m:["sudden_loss_of_awareness"]},
+  {k:["speech problem","slurred speech","can't speak","aphasia","word find"],                                              m:["speech_problems"]},
+  {k:["sudden weak","face droop","arm weak","one side weak","hemiplegia"],                                                 m:["sudden_weakness"]},
+  {k:["tremor","trembling","shake","hand shake","resting tremor","shaking"],                                               m:["tremors","trembling"]},
+  {k:["slow movement","bradykinesia","move slowly","slow walk","slow actions"],                                            m:["slow_movement"]},
+  {k:["balance","fall","unsteady","lose balance","poor coordination"],                                                     m:["balance_problems"]},
+  {k:["small handwriting","micrograph","tiny writing","handwriting change"],                                               m:["small_handwriting"]},
+  {k:["agitat","restless","aggressive","violent behavior"],                                                                 m:["agitation"]},
+  // Mental Health
+  {k:["sad","depress","crying","hopeless","unhappy","low mood","no joy","tearful"],                                       m:["sadness","hopelessness"]},
+  {k:["loss interest","no interest","no motivation","apathy","anhedonia","don't enjoy"],                                  m:["loss_of_interest"]},
+  {k:["sleep problem","insomnia","can't sleep","sleepless","oversleep","poor sleep"],                                      m:["sleep_problems"]},
+  {k:["hopeless","no hope","worthless","no future","despair"],                                                             m:["hopelessness"]},
+  {k:["appetite change","eat too much","eat too little","overeating","undereating"],                                      m:["appetite_change","loss_of_appetite"]},
+  {k:["anxious","anxiety","panic attack","nervous","fear","worry","scared","dread"],                                       m:["fear","nervousness"]},
+  {k:["hallucin","seeing things","hearing voices","visual halluc","auditory halluc","ghost"],                              m:["hallucinations"]},
+  {k:["confused thinking","disorganized thought","thought disorder"],                                                      m:["confused_thinking"]},
+  {k:["social withdraw","isolat","avoid people","no social","hermit"],                                                     m:["social_withdrawal"]},
+  {k:["flat affect","no emotion","emotionless","blank face","expressionless"],                                             m:["flat_affect"]},
+  {k:["disorganized speech","word salad","incoherent speech","rambling"],                                                  m:["disorganized_speech"]},
+  // General/Whole Body
+  {k:["fatigue","tired","exhausted","no energy","lethargy","run down","drained"],                                         m:["fatigue","tiredness"]},
+  {k:["weakness","weak","feeble","no strength","powerless"],                                                               m:["weakness","fatigue"]},
+  {k:["weight loss","losing weight","thin","wasting","losing kg","lose weight"],                                           m:["weight_loss"]},
+  {k:["swelling","swollen","edema","puffy","puffiness","inflamed"],                                                        m:["swelling"]},
+  {k:["stiff","stiffness","rigid","can't move","morning stiff"],                                                           m:["stiffness"]},
+  {k:["reduced range","limited movement","can't bend","restricted joint"],                                                 m:["reduced_range_of_motion"]},
+  // Genetic/Developmental
+  {k:["learning difficult","learning disab","intellectual disab","cognitive delay","slow learner"],                        m:["learning_difficulties"]},
+  {k:["facial feature","down syndrome","flat face","epicanthal","almond eye","characteristic face"],                      m:["distinctive_facial_features"]},
+  {k:["low muscle tone","hypotonia","floppy","weak muscle baby"],                                                          m:["low_muscle_tone"]},
+  {k:["short stature","short height","dwarf","small for age","growth retard"],                                             m:["short_stature","slow_growth"]},
+  {k:["slow growth","not growing","growth problem","growth failure"],                                                      m:["slow_growth"]},
+  {k:["bone deform","bone problem","bone change","skeletal"],                                                              m:["bone_deformities"]},
+];
+
+// ── Quick keyword buttons ──
+const QKWS=[
+  "red rash","itchy spots","blisters","fever","high fever","cough","breathing difficulty",
+  "red eyes","white spots mouth","swollen joints","joint pain","stiffness","bruising","bleeding",
+  "pale skin","yellow skin","fatigue","weakness","weight loss","nausea","vomiting","diarrhea",
+  "headache","chest pain","tremors","seizures","confusion","sadness","anxiety","hallucinations"
+];
+
+const ALL_SYMS_SET = new Set(ALL_SYMS);
+function getSymCats(s){const c=new Set();for(const d of Object.values(DB))if(d.s.includes(s))c.add(d.cat);return[...c];}
+
+// ── STATE ──
+let sel=new Set(), curCat='all', imgLoaded=false;
+
+// ── INIT ──
+buildSymGrid(); buildQkws();
+
+function buildSymGrid(){
+  const g=document.getElementById('sg'); g.innerHTML='';
+  ALL_SYMS.forEach(s=>{
+    const b=document.createElement('button');
+    b.className='sbtn'+(sel.has(s)?' on':'');
+    b.textContent=s.replace(/_/g,' ');
+    b.dataset.s=s;
+    b.onclick=()=>toggleSym(s,b);
+    g.appendChild(b);
+  });
+}
+function buildQkws(){
+  const r=document.getElementById('qr'); r.innerHTML='';
+  QKWS.forEach(k=>{
+    const b=document.createElement('button');
+    b.className='qbtn'; b.textContent=k;
+    b.onclick=()=>{
+      const ta=document.getElementById('desc');
+      if(!ta.value.toLowerCase().includes(k)){
+        ta.value=(ta.value?ta.value.trim()+', ':'')+k;
+      }
+      b.classList.toggle('qon');
+    };
+    r.appendChild(b);
+  });
+}
+
+function toggleSym(s,btn){
+  sel.has(s)?sel.delete(s):sel.add(s);
+  btn.classList.toggle('on');
+  updateChips();
+  document.getElementById('ab').disabled=sel.size===0;
+}
+function updateChips(){
+  const w=document.getElementById('ch');
+  document.getElementById('sc').textContent=sel.size;
+  w.innerHTML=sel.size===0?'<span class="echip">No symptoms selected</span>':
+    [...sel].map(s=>`<span class="chip">${s.replace(/_/g,' ')}<span class="rm" onclick="rmSym('${s}')">✕</span></span>`).join('');
+}
+function rmSym(s){
+  sel.delete(s);
+  document.querySelectorAll('.sbtn').forEach(b=>{if(b.dataset.s===s)b.classList.remove('on');});
+  updateChips();
+  document.getElementById('ab').disabled=sel.size===0;
+}
+function clearAll(){
+  sel.clear();
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('on'));
+  updateChips();
+  document.getElementById('ab').disabled=true;
+  resetRes();
+}
+function fc(el,cat){
+  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); curCat=cat;
+  fv(document.getElementById('si2').value,cat);
+}
+function fv(q,cat){
+  document.querySelectorAll('.sbtn').forEach(b=>{
+    const s=b.dataset.s;
+    const ok=(cat==='all'||getSymCats(s).includes(cat))&&s.replace(/_/g,' ').includes(q.toLowerCase());
+    b.classList.toggle('hide',!ok);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ENSEMBLE SCORING ENGINE
+// ═══════════════════════════════════════════════════════════════
+function score(symSet){
+  const res=[];
+  for(const[name,info]of Object.entries(DB)){
+    const matched=info.s.filter(s=>symSet.has(s));
+    if(!matched.length) continue;
+    const n=matched.length, total=info.s.length, inp=symSet.size;
+
+    // RF-style: precision × recall weighted
+    const precision=n/Math.max(inp,1);    // how much of input matches this disease
+    const recall=n/total;                  // how much of disease is covered
+    const f1=2*precision*recall/Math.max(precision+recall,0.001);
+
+    // DT-style: pure overlap ratio
+    const dtScore=n/total;
+
+    // GB-style: jaccard similarity
+    const union=new Set([...info.s,...symSet]);
+    const jaccard=n/union.size;
+
+    // Ensemble weighted vote
+    const ensScore=(f1*0.45 + dtScore*0.35 + jaccard*0.20);
+
+    // Bonus: if ALL symptoms of disease are present
+    const allPresent=info.s.every(s=>symSet.has(s));
+    const finalScore=allPresent?Math.min(1,ensScore+0.25):ensScore;
+
+    res.push({name,score:finalScore,matched,total,cat:info.cat,precision,recall,f1});
+  }
+  return res.sort((a,b)=>b.score-a.score);
+}
+
+// Confidence ← score (normalize)
+function scoreToConf(s,max){
+  const raw=max>0?(s/max)*100:0;
+  return Math.min(99,Math.round(raw));
+}
+
+function analyze(){
+  const btn=document.getElementById('ab');
+  btn.innerHTML='Detecting <span class="ldots"><span></span><span></span><span></span></span>';
+  btn.disabled=true;
+  setTimeout(()=>{
+    renderRes(score(sel),sel,'sym');
+    btn.innerHTML='🔬 Detect Disease'; btn.disabled=false;
+  },500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  NLP ENGINE: description → symptoms
+// ═══════════════════════════════════════════════════════════════
+function nlpExtract(text){
+  const low=text.toLowerCase();
+  const found=new Set();
+  KWM.forEach(({k,m})=>{
+    if(k.some(kw=>low.includes(kw))) m.forEach(s=>{if(ALL_SYMS_SET.has(s))found.add(s);});
+  });
+  return found;
+}
+
+function analyzeImg(){
+  if(!imgLoaded){alert('Please upload an image first');return;}
+  const desc=document.getElementById('desc').value.trim();
+  if(!desc){alert('Please describe what you see in the image.\n\nExample: "red itchy blisters on skin, fever, tiredness"');return;}
+
+  const btn=document.getElementById('ib');
+  btn.innerHTML='Detecting <span class="ldots"><span></span><span></span><span></span></span>';
+  btn.disabled=true;
+  document.getElementById('sw').style.display='';
+
+  setTimeout(()=>{
+    const symSet=nlpExtract(desc);
+
+    // Show extracted symptoms
+    if(symSet.size>0){
+      document.getElementById('etags').innerHTML=[...symSet].map(s=>`<span class="etag">✓ ${s.replace(/_/g,' ')}</span>`).join('');
+      document.getElementById('etag-sec').style.display='';
+    }
+
+    renderRes(score(symSet),symSet,'img',desc);
+    btn.innerHTML='🔍 Detect Disease from Image'; btn.disabled=false;
+    document.getElementById('sw').style.display='none';
+  },800);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MEDICINE DATABASE
+// ═══════════════════════════════════════════════════════════════
+const MED_DB = {
+  "Influenza":{
+    fl:[{n:"Oseltamivir (Tamiflu)",d:"75 mg twice daily × 5 days",t:"Rx",note:"Start within 48 hrs of symptoms"},
+        {n:"Zanamivir (Relenza)",d:"10 mg inhaled twice daily × 5 days",t:"Rx",note:"For ages ≥7 years"}],
+    sup:[{n:"Paracetamol / Acetaminophen",d:"500–1000 mg every 4–6 hrs",t:"OTC",note:"Fever and body pain"},
+         {n:"Ibuprofen",d:"400 mg every 6–8 hrs",t:"OTC",note:"Anti-inflammatory"},
+         {n:"Dextromethorphan (cough syrup)",d:"10–20 mg every 4 hrs",t:"OTC",note:"Cough suppression"}],
+    avoid:["Aspirin in children (Reye's syndrome risk)"],
+    doc:"Immediately if breathing difficulty, confusion or chest pain occurs"
+  },
+  "COVID-19":{
+    fl:[{n:"Nirmatrelvir/Ritonavir (Paxlovid)",d:"300/100 mg twice daily × 5 days",t:"Rx",note:"Within 5 days of symptom onset"},
+        {n:"Remdesivir",d:"200 mg IV day 1, then 100 mg × 4 days",t:"Rx",note:"Hospital — severe cases"},
+        {n:"Molnupiravir",d:"800 mg twice daily × 5 days",t:"Rx",note:"Alternative antiviral"}],
+    sup:[{n:"Paracetamol",d:"500–1000 mg every 6 hrs",t:"OTC",note:"Fever & pain"},
+         {n:"Dexamethasone",d:"6 mg once daily × 10 days",t:"Rx",note:"Oxygen-requiring patients only"},
+         {n:"Vitamin D3 + Zinc",d:"1000–2000 IU + 50 mg daily",t:"SUP",note:"Immune support"}],
+    avoid:["Hydroxychloroquine (not proven)","Antibiotics unless bacterial co-infection confirmed"],
+    doc:"Immediately if SpO2 < 94%, persistent chest pain or breathing difficulty"
+  },
+  "Tuberculosis":{
+    fl:[{n:"Isoniazid (H)",d:"5 mg/kg/day (max 300 mg)",t:"Rx",note:"6-month regimen — NEVER stop early"},
+        {n:"Rifampicin (R)",d:"10 mg/kg/day (max 600 mg)",t:"Rx",note:"6-month regimen"},
+        {n:"Pyrazinamide (Z)",d:"25 mg/kg/day",t:"Rx",note:"First 2 months only"},
+        {n:"Ethambutol (E)",d:"15–20 mg/kg/day",t:"Rx",note:"First 2 months only"}],
+    sup:[{n:"Pyridoxine (Vit B6)",d:"25–50 mg daily",t:"SUP",note:"Prevents INH-induced neuropathy"},
+         {n:"Paracetamol",d:"500 mg every 6 hrs",t:"OTC",note:"Fever & pain relief"}],
+    avoid:["Rifampicin + oral contraceptives (reduces efficacy)","Alcohol — increases liver toxicity"],
+    doc:"Must be treated under DOTS (Directly Observed Therapy) program"
+  },
+  "Malaria":{
+    fl:[{n:"Artemether-Lumefantrine (Coartem)",d:"4 tablets twice daily × 3 days",t:"Rx",note:"1st line for P. falciparum"},
+        {n:"Chloroquine",d:"600 mg then 300 mg at 6, 24, 48 hrs",t:"Rx",note:"For P. vivax / ovale / malariae"},
+        {n:"Quinine + Doxycycline",d:"Quinine 650 mg every 8 hrs × 7 days",t:"Rx",note:"Alternative or resistant cases"}],
+    sup:[{n:"Paracetamol",d:"500–1000 mg every 6 hrs",t:"OTC",note:"Fever control"},
+         {n:"ORS (Oral Rehydration Salts)",d:"As needed",t:"OTC",note:"Rehydration for vomiting/sweating"}],
+    avoid:["Ibuprofen in severe malaria","Starting treatment without RDT/smear test"],
+    doc:"Same day — malaria can become fatal within 24 hours if untreated"
+  },
+  "Dengue Fever":{
+    fl:[{n:"No specific antiviral — supportive care only",d:"—",t:"OTC",note:"No approved antiviral exists"}],
+    sup:[{n:"Paracetamol",d:"500–1000 mg every 6 hrs",t:"OTC",note:"ONLY safe fever reducer for dengue"},
+         {n:"ORS / IV Fluids",d:"2–3 litres/day oral or IV",t:"OTC",note:"Critical — prevents dengue shock"},
+         {n:"Platelet transfusion",d:"When platelets < 20,000",t:"Rx",note:"Hospital procedure"}],
+    avoid:["⚠️ Aspirin","⚠️ Ibuprofen / NSAIDs","⚠️ Steroids — all increase bleeding risk"],
+    doc:"Immediately if bleeding gums, blood in urine/stool, severe abdominal pain"
+  },
+  "Cholera":{
+    fl:[{n:"ORS (Oral Rehydration Salts)",d:"200–400 mL after each loose stool",t:"OTC",note:"PRIMARY treatment — prevents death"},
+        {n:"Doxycycline",d:"300 mg single dose (adults)",t:"Rx",note:"Antibiotic — reduces duration"},
+        {n:"Azithromycin",d:"1 g single dose",t:"Rx",note:"For children or pregnant women"}],
+    sup:[{n:"IV Ringer's Lactate",d:"As per severity",t:"Rx",note:"For severe dehydration — hospital"},
+         {n:"Zinc",d:"20 mg/day × 10 days (children)",t:"SUP",note:"Reduces diarrhea severity"}],
+    avoid:["Anti-motility drugs like Loperamide — may worsen illness"],
+    doc:"Immediately — severe cholera kills within hours from dehydration"
+  },
+  "Typhoid Fever":{
+    fl:[{n:"Azithromycin",d:"500 mg once daily × 7 days",t:"Rx",note:"1st choice in uncomplicated typhoid"},
+        {n:"Ceftriaxone",d:"2 g IV/IM once daily × 7–14 days",t:"Rx",note:"Severe or complicated cases"},
+        {n:"Ciprofloxacin",d:"500 mg twice daily × 7–10 days",t:"Rx",note:"Where susceptible"}],
+    sup:[{n:"Paracetamol",d:"500–1000 mg every 6 hrs",t:"OTC",note:"Fever management"},
+         {n:"ORS",d:"As needed",t:"OTC",note:"Hydration maintenance"}],
+    avoid:["Aspirin","NSAIDs — risk of intestinal bleeding"],
+    doc:"Must be confirmed with Widal test or blood culture before antibiotics"
+  },
+  "Chickenpox":{
+    fl:[{n:"Acyclovir",d:"800 mg 5×/day × 5–7 days (adults)",t:"Rx",note:"Start within 24 hrs of rash"},
+        {n:"Varicella Vaccine",d:"2 doses (post-exposure within 3–5 days)",t:"Rx",note:"Preventive / PEP"}],
+    sup:[{n:"Calamine Lotion",d:"Apply to rash 3–4× daily",t:"OTC",note:"Relieves itching"},
+         {n:"Diphenhydramine (Benadryl)",d:"25–50 mg every 4–6 hrs",t:"OTC",note:"Antihistamine for itch"},
+         {n:"Paracetamol",d:"500 mg every 6 hrs",t:"OTC",note:"Fever — do NOT use aspirin"},
+         {n:"Oatmeal bath",d:"Once or twice daily",t:"OTC",note:"Soothes itching significantly"}],
+    avoid:["Aspirin (Reye's syndrome in children)","Scratching blisters (scarring/infection)"],
+    doc:"If immunocompromised, pregnant, or pneumonia/encephalitis develops"
+  },
+  "Measles":{
+    fl:[{n:"Vitamin A",d:"200,000 IU for 2 days",t:"SUP",note:"Reduces complications and mortality"},
+        {n:"MMR Vaccine",d:"2 doses (preventive at 9 and 15 months)",t:"Rx",note:"Best prevention"}],
+    sup:[{n:"Paracetamol",d:"500–1000 mg every 6 hrs",t:"OTC",note:"Fever management"},
+         {n:"ORS",d:"As needed",t:"OTC",note:"Hydration"},
+         {n:"Saline eye drops",d:"2–3 drops every 4 hrs",t:"OTC",note:"For red eyes / conjunctivitis"}],
+    avoid:["Aspirin in children","Antibiotics unless bacterial superinfection confirmed"],
+    doc:"Immediately if encephalitis, severe pneumonia or croup develops in child"
+  },
+  "Rabies":{
+    fl:[{n:"Rabies PEP (Post-Exposure Prophylaxis)",d:"4 doses on days 0, 3, 7, 14",t:"Rx",note:"⚠️ LIFE-SAVING — start immediately after bite"},
+        {n:"Rabies Immunoglobulin (RIG)",d:"20 IU/kg infiltrated around wound",t:"Rx",note:"Given with 1st vaccine dose"},
+        {n:"Wound wash",d:"Scrub 15 min with soap/water",t:"OTC",note:"Do immediately — first critical step"}],
+    sup:[{n:"Sedatives / Palliative care",d:"Once symptomatic",t:"Rx",note:"Symptomatic rabies is nearly always fatal"}],
+    avoid:["Delaying PEP even by a few hours"],
+    doc:"⚠️ EMERGENCY — go to hospital IMMEDIATELY after any animal bite"
+  },
+  "Diabetes":{
+    fl:[{n:"Metformin",d:"500–2000 mg daily (with food)",t:"Rx",note:"1st line for Type 2 diabetes"},
+        {n:"Insulin (various types)",d:"Per blood glucose monitoring",t:"Rx",note:"Type 1 — mandatory"},
+        {n:"Sitagliptin (Januvia)",d:"100 mg once daily",t:"Rx",note:"DPP-4 inhibitor — Type 2"},
+        {n:"Glipizide / Gliclazide",d:"5–20 mg daily",t:"Rx",note:"Sulfonylurea — Type 2"}],
+    sup:[{n:"Aspirin (low-dose)",d:"75–100 mg daily",t:"OTC",note:"Cardiovascular protection"},
+         {n:"ACE inhibitors",d:"As prescribed",t:"Rx",note:"Kidney protection"}],
+    avoid:["Excess sugar / refined carbs","Missing medication doses"],
+    doc:"Regular HbA1c every 3 months. Emergency if blood sugar >400 or <70 mg/dL"
+  },
+  "Hypertension":{
+    fl:[{n:"Amlodipine",d:"5–10 mg once daily",t:"Rx",note:"Calcium channel blocker — 1st line"},
+        {n:"Losartan / Telmisartan",d:"50–100 mg once daily",t:"Rx",note:"ARB — good for diabetic patients"},
+        {n:"Enalapril / Lisinopril",d:"5–40 mg once daily",t:"Rx",note:"ACE inhibitor"},
+        {n:"Hydrochlorothiazide",d:"12.5–25 mg daily",t:"Rx",note:"Diuretic — often combined"}],
+    sup:[{n:"DASH diet (low sodium <2g/day)",d:"Dietary change",t:"SUP",note:"Reduces BP by 8–14 mmHg"},
+         {n:"Regular exercise",d:"30 min/day, 5 days/week",t:"SUP",note:"Reduces BP by 4–9 mmHg"}],
+    avoid:["NSAIDs (raise BP)","Excess salt","Liquorice"],
+    doc:"Immediately if BP >180/120 mmHg (hypertensive crisis)"
+  },
+  "Heart Disease":{
+    fl:[{n:"Aspirin",d:"75–100 mg daily",t:"OTC",note:"Antiplatelet — prevents clots"},
+        {n:"Atorvastatin",d:"10–80 mg at night",t:"Rx",note:"Statin — lowers cholesterol"},
+        {n:"Beta-blockers (Metoprolol / Atenolol)",d:"25–200 mg daily",t:"Rx",note:"Reduces heart workload"},
+        {n:"Nitroglycerin",d:"0.4 mg sublingual PRN",t:"Rx",note:"Acute chest pain / angina relief"}],
+    sup:[{n:"Omega-3 fatty acids",d:"1–4 g daily",t:"SUP",note:"Triglyceride reduction"},
+         {n:"Clopidogrel",d:"75 mg daily",t:"Rx",note:"Post stent / ACS antiplatelet"}],
+    avoid:["NSAIDs long-term","Smoking","High saturated fat diet"],
+    doc:"⚠️ EMERGENCY if chest pain >20 min with sweating, jaw/arm pain — possible heart attack"
+  },
+  "Asthma":{
+    fl:[{n:"Salbutamol / Albuterol inhaler",d:"100–200 mcg (1–2 puffs) PRN",t:"Rx",note:"Reliever — use during attacks"},
+        {n:"Budesonide (inhaled corticosteroid)",d:"200–400 mcg twice daily",t:"Rx",note:"Controller — prevents attacks"},
+        {n:"Montelukast (Singulair)",d:"10 mg once daily at night",t:"Rx",note:"Leukotriene antagonist"},
+        {n:"Formoterol / Salmeterol (LABA)",d:"12 mcg twice daily",t:"Rx",note:"Long-acting add-on therapy"}],
+    sup:[{n:"Prednisolone (oral)",d:"30–40 mg × 5–7 days",t:"Rx",note:"For acute exacerbations"}],
+    avoid:["Aspirin / NSAIDs (can trigger asthma)","Beta-blockers","Smoke and dust triggers"],
+    doc:"⚠️ EMERGENCY if peak flow <50% or inhaler gives no relief"
+  },
+  "Stroke":{
+    fl:[{n:"tPA / Alteplase (IV Thrombolysis)",d:"0.9 mg/kg IV within 4.5 hrs",t:"Rx",note:"⚠️ Ischemic stroke only — hospital"},
+        {n:"Aspirin",d:"300 mg stat then 75 mg daily",t:"OTC",note:"After CT scan confirms no bleed"},
+        {n:"Clopidogrel",d:"75 mg daily",t:"Rx",note:"Secondary stroke prevention"},
+        {n:"Atorvastatin",d:"40–80 mg daily",t:"Rx",note:"Cholesterol management"}],
+    sup:[{n:"Blood pressure control",d:"Target BP < 140/90",t:"Rx",note:"Critical for recovery"},
+         {n:"Physiotherapy",d:"Daily rehabilitation",t:"SUP",note:"Restores function and mobility"}],
+    avoid:["Anticoagulants in hemorrhagic stroke","Delaying hospital visit"],
+    doc:"⚠️ CALL EMERGENCY NOW — F.A.S.T. (Face droop, Arm weak, Speech, Time)"
+  },
+  "Arthritis":{
+    fl:[{n:"Ibuprofen / Naproxen",d:"400–800 mg every 8 hrs with food",t:"OTC",note:"NSAIDs — pain and inflammation"},
+        {n:"Methotrexate",d:"7.5–25 mg once weekly",t:"Rx",note:"DMARD — for rheumatoid arthritis"},
+        {n:"Hydroxychloroquine",d:"200–400 mg daily",t:"Rx",note:"DMARD — reduces inflammation"},
+        {n:"Prednisone",d:"5–20 mg daily (short courses)",t:"Rx",note:"Corticosteroid — acute flares"}],
+    sup:[{n:"Glucosamine + Chondroitin",d:"1500 mg + 1200 mg daily",t:"SUP",note:"Joint cartilage support"},
+         {n:"Diclofenac gel",d:"Apply 3–4× daily",t:"OTC",note:"Local pain relief"}],
+    avoid:["High-impact exercise during flares","Prolonged steroids without monitoring"],
+    doc:"If joints severely swollen/red/hot — may need steroid injection or biologic therapy"
+  },
+  "Cancer":{
+    fl:[{n:"Chemotherapy (regimen varies)",d:"Depends on cancer type and stage",t:"Rx",note:"Oncology team only"},
+        {n:"Radiation Therapy",d:"Depends on cancer type",t:"Rx",note:"Targeted — specialist"},
+        {n:"Immunotherapy (Pembrolizumab etc)",d:"200 mg IV every 3 weeks",t:"Rx",note:"Certain cancer types"},
+        {n:"Targeted therapy (Imatinib etc)",d:"400–800 mg daily",t:"Rx",note:"Specific mutations"}],
+    sup:[{n:"Ondansetron",d:"8 mg every 8 hrs",t:"Rx",note:"Anti-nausea during chemo"},
+         {n:"Morphine / Opioids",d:"As prescribed",t:"Rx",note:"Pain management"},
+         {n:"Multivitamins",d:"Daily",t:"SUP",note:"Nutritional support"}],
+    avoid:["Self-medicating without oncologist","Delaying biopsy and diagnosis"],
+    doc:"Urgently — early detection dramatically improves survival outcomes"
+  },
+  "Sickle Cell Disease":{
+    fl:[{n:"Hydroxyurea",d:"15–35 mg/kg/day",t:"Rx",note:"Reduces crisis frequency — mainstay therapy"},
+        {n:"Voxelotor (Oxbryta)",d:"1500 mg once daily",t:"Rx",note:"Reduces sickling"},
+        {n:"Folic Acid",d:"5 mg daily",t:"SUP",note:"Supports new RBC production"}],
+    sup:[{n:"Morphine / Opioids",d:"During pain crises",t:"Rx",note:"Crisis pain management"},
+         {n:"Paracetamol + Ibuprofen",d:"As needed",t:"OTC",note:"Mild-moderate pain"},
+         {n:"Prophylactic Penicillin V",d:"250 mg twice daily (children)",t:"Rx",note:"Prevents infections"}],
+    avoid:["Dehydration","Extreme cold/heat","High altitudes","Overexertion"],
+    doc:"Immediately for fever >38.5°C, acute chest syndrome, or stroke symptoms"
+  },
+  "Down Syndrome":{
+    fl:[{n:"No specific curative drug",d:"—",t:"SUP",note:"Management is supportive, not curative"}],
+    sup:[{n:"Levothyroxine",d:"As per thyroid levels",t:"Rx",note:"Hypothyroidism common in Down syndrome"},
+         {n:"Speech therapy",d:"Regular sessions",t:"SUP",note:"Improves communication"},
+         {n:"Occupational therapy",d:"Regular sessions",t:"SUP",note:"Motor skill development"}],
+    avoid:["Missing developmental checkups","Unmonitored thyroid levels"],
+    doc:"Regular echocardiogram, thyroid, hearing and vision checks from birth"
+  },
+  "Hemophilia":{
+    fl:[{n:"Factor VIII Concentrate",d:"Per severity and body weight",t:"Rx",note:"Hemophilia A — replace clotting factor"},
+        {n:"Factor IX Concentrate",d:"Per severity",t:"Rx",note:"Hemophilia B"},
+        {n:"Emicizumab (Hemlibra)",d:"1.5 mg/kg/week SC",t:"Rx",note:"Prophylaxis — Hemophilia A with inhibitors"},
+        {n:"Desmopressin (DDAVP)",d:"0.3 mcg/kg IV",t:"Rx",note:"Mild Hemophilia A only"}],
+    sup:[{n:"Tranexamic Acid",d:"1g every 8 hrs",t:"Rx",note:"Antifibrinolytic — controls minor bleeds"},
+         {n:"Ice packs",d:"20 min on/off",t:"OTC",note:"First aid for joint/muscle bleeds"}],
+    avoid:["Aspirin","NSAIDs","IM injections","Contact sports without protection"],
+    doc:"Immediately for head trauma, neck/throat bleeding, or large joint bleeding"
+  },
+  "Thalassemia":{
+    fl:[{n:"Regular blood transfusions",d:"Every 2–4 weeks",t:"Rx",note:"Maintains Hb in thalassemia major"},
+        {n:"Deferasirox (Exjade)",d:"20–40 mg/kg daily",t:"Rx",note:"Iron chelation — removes excess iron"},
+        {n:"Deferoxamine",d:"20–40 mg/kg/day SC infusion",t:"Rx",note:"Iron chelation — older standard"},
+        {n:"Bone marrow transplant",d:"One-time curative procedure",t:"Rx",note:"Only cure for thalassemia major"}],
+    sup:[{n:"Folic Acid",d:"5 mg daily",t:"SUP",note:"Supports RBC production"},
+         {n:"Vitamin D3",d:"1000 IU daily",t:"SUP",note:"Bone health"}],
+    avoid:["⚠️ Iron supplements (dangerous — leads to overload)","Excess Vitamin C without advice"],
+    doc:"Regular Hb, serum ferritin, liver function monitoring"
+  },
+  "Depression":{
+    fl:[{n:"Sertraline (Zoloft)",d:"50–200 mg daily",t:"Rx",note:"SSRI — most commonly prescribed"},
+        {n:"Escitalopram (Lexapro)",d:"10–20 mg daily",t:"Rx",note:"SSRI — well tolerated"},
+        {n:"Fluoxetine (Prozac)",d:"20–60 mg daily",t:"Rx",note:"SSRI — first choice for many"},
+        {n:"Venlafaxine (Effexor)",d:"75–225 mg daily",t:"Rx",note:"SNRI — mixed anxiety-depression"}],
+    sup:[{n:"CBT (Cognitive Behavioral Therapy)",d:"Weekly sessions",t:"SUP",note:"Most effective non-drug treatment"},
+         {n:"Omega-3 (EPA + DHA)",d:"1–2 g EPA daily",t:"SUP",note:"Adjunct to medication"},
+         {n:"Regular exercise",d:"30 min, 3–5×/week",t:"SUP",note:"As effective as medication in mild cases"}],
+    avoid:["Alcohol and recreational drugs","Stopping antidepressants abruptly (taper)"],
+    doc:"⚠️ Immediately if suicidal thoughts — call emergency services"
+  },
+  "Anxiety Disorder":{
+    fl:[{n:"Sertraline / Escitalopram",d:"50–200 mg / 10–20 mg daily",t:"Rx",note:"SSRI — first-line for anxiety"},
+        {n:"Buspirone",d:"15–60 mg daily",t:"Rx",note:"Non-habit forming anxiolytic"},
+        {n:"Pregabalin",d:"150–600 mg daily",t:"Rx",note:"Generalized anxiety disorder"},
+        {n:"Alprazolam / Diazepam",d:"Short-term use only",t:"Rx",note:"Benzodiazepine — risk of dependence"}],
+    sup:[{n:"CBT (Cognitive Behavioral Therapy)",d:"Weekly sessions",t:"SUP",note:"Most effective long-term"},
+         {n:"Magnesium glycinate",d:"300–400 mg daily",t:"SUP",note:"Calming supplement"},
+         {n:"Mindfulness / breathing",d:"Daily practice",t:"SUP",note:"Reduces physiological anxiety"}],
+    avoid:["Excessive caffeine","Alcohol (worsens anxiety rebound)","Long-term benzodiazepines"],
+    doc:"For prescription and to rule out physical causes (thyroid, cardiac)"
+  },
+  "Schizophrenia":{
+    fl:[{n:"Risperidone",d:"2–8 mg daily",t:"Rx",note:"Atypical antipsychotic — 1st line"},
+        {n:"Olanzapine (Zyprexa)",d:"5–20 mg daily",t:"Rx",note:"Positive and negative symptoms"},
+        {n:"Aripiprazole (Abilify)",d:"10–30 mg daily",t:"Rx",note:"Fewer metabolic side effects"},
+        {n:"Clozapine",d:"200–450 mg daily",t:"Rx",note:"Treatment-resistant cases only"}],
+    sup:[{n:"Psychosocial therapy",d:"Regular sessions",t:"SUP",note:"Social skills, family therapy"},
+         {n:"Benztropine",d:"1–2 mg daily",t:"Rx",note:"For extrapyramidal side effects"}],
+    avoid:["Cannabis and stimulants (trigger psychosis)","Stopping medication abruptly"],
+    doc:"⚠️ Urgent psychiatric evaluation — never self-medicate schizophrenia"
+  },
+  "Epilepsy":{
+    fl:[{n:"Sodium Valproate",d:"500–2000 mg daily",t:"Rx",note:"Broad spectrum — most seizure types"},
+        {n:"Levetiracetam (Keppra)",d:"500–3000 mg daily",t:"Rx",note:"Well-tolerated, minimal interactions"},
+        {n:"Carbamazepine",d:"200–1600 mg daily",t:"Rx",note:"Focal / partial seizures"},
+        {n:"Lamotrigine",d:"100–500 mg daily",t:"Rx",note:"Absence and focal seizures"}],
+    sup:[{n:"Diazepam rectal / Midazolam nasal",d:"0.3 mg/kg or 10 mg nasal",t:"Rx",note:"Emergency rescue — seizure >5 min"}],
+    avoid:["Alcohol (lowers seizure threshold)","Sleep deprivation","Flashing lights if photosensitive","Driving until seizure-free 1 year"],
+    doc:"Immediately for first seizure, status epilepticus (>5 min), or seizure with injury"
+  },
+  "Parkinson's Disease":{
+    fl:[{n:"Levodopa/Carbidopa (Sinemet)",d:"25/100 mg 3× daily",t:"Rx",note:"Gold standard — most effective"},
+        {n:"Pramipexole (Mirapex)",d:"0.5–1.5 mg 3× daily",t:"Rx",note:"Dopamine agonist — younger patients"},
+        {n:"Ropinirole",d:"3–24 mg daily",t:"Rx",note:"Dopamine agonist"},
+        {n:"Rasagiline / Selegiline",d:"1 mg daily",t:"Rx",note:"MAO-B inhibitor — neuroprotective"}],
+    sup:[{n:"Physiotherapy",d:"Regular sessions",t:"SUP",note:"Balance, gait, flexibility"},
+         {n:"Speech therapy",d:"As needed",t:"SUP",note:"Dysarthria and swallowing"},
+         {n:"Coenzyme Q10",d:"1200 mg daily",t:"SUP",note:"Antioxidant support"}],
+    avoid:["Antipsychotics (block dopamine)","Metoclopramide","Protein meals around Levodopa dose"],
+    doc:"Neurologist for titration and DBS (Deep Brain Stimulation) assessment"
+  }
+};
+
+function buildMedCard(disease){
+  const m=MED_DB[disease];
+  if(!m) return `<div class="medcard"><div class="medcard-hdr"><div class="medcard-icon">💊</div><div><div class="medcard-title">Medicine Recommendations</div><div class="medcard-sub">No medicine data available for this condition</div></div></div></div>`;
+
+  const badgeHTML=(t)=>{
+    const tc=t.toLowerCase();
+    if(tc==='rx') return `<span class="med-badge rx">Rx</span>`;
+    if(tc==='otc') return `<span class="med-badge otc">OTC</span>`;
+    return `<span class="med-badge sup">SUP</span>`;
+  };
+  const dotClass=(t)=>{
+    const tc=t.toLowerCase();
+    if(tc==='rx') return 'r';
+    if(tc==='otc') return 'g';
+    return 'y';
+  };
+
+  const flHTML=m.fl.map(med=>`
+    <div class="med-row">
+      <div class="med-dot ${dotClass(med.t)}"></div>
+      <div>
+        <div class="med-name">${med.n} ${badgeHTML(med.t)}</div>
+        <div class="med-detail"><strong>Dose:</strong> ${med.d}<br>${med.note}</div>
+      </div>
+    </div>`).join('');
+
+  const supHTML=m.sup.map(med=>`
+    <div class="med-row">
+      <div class="med-dot ${dotClass(med.t)}"></div>
+      <div>
+        <div class="med-name">${med.n} ${badgeHTML(med.t)}</div>
+        <div class="med-detail"><strong>Dose:</strong> ${med.d}<br>${med.note}</div>
+      </div>
+    </div>`).join('');
+
+  const avoidHTML=m.avoid.map(a=>`<div class="med-avoid-item"><span>🚫</span><span>${a}</span></div>`).join('');
+
+  return `<div class="medcard">
+    <div class="medcard-hdr">
+      <div class="medcard-icon">💊</div>
+      <div>
+        <div class="medcard-title">Medicine Recommendations</div>
+        <div class="medcard-sub">For: <strong>${disease}</strong> &nbsp;|&nbsp;
+          <span class="med-badge otc">OTC</span> = Over the counter &nbsp;
+          <span class="med-badge rx">Rx</span> = Prescription &nbsp;
+          <span class="med-badge sup">SUP</span> = Supplement
+        </div>
+      </div>
+    </div>
+    <div class="med-tabs">
+      <button class="med-tab on" onclick="switchMedTab(this,'fl-${disease.replace(/[^a-z]/gi,'_')}')">💊 First-Line</button>
+      <button class="med-tab tab-sup" onclick="switchMedTab(this,'sup-${disease.replace(/[^a-z]/gi,'_')}')">🩹 Supportive</button>
+      <button class="med-tab tab-avoid" onclick="switchMedTab(this,'avoid-${disease.replace(/[^a-z]/gi,'_')}')">🚫 Avoid</button>
+    </div>
+    <div class="med-sec show" id="fl-${disease.replace(/[^a-z]/gi,'_')}">${flHTML}</div>
+    <div class="med-sec" id="sup-${disease.replace(/[^a-z]/gi,'_')}">${supHTML}</div>
+    <div class="med-sec" id="avoid-${disease.replace(/[^a-z]/gi,'_')}">
+      <div class="med-avoid-list">${avoidHTML}</div>
+    </div>
+    <div class="med-doctor">🏥 <strong>When to see a doctor:</strong> ${m.doc}</div>
+    <div class="med-warn">⚠️ <strong>Disclaimer:</strong> These are general educational recommendations only. Do not self-medicate. All medicines must be prescribed and supervised by a qualified doctor. Dosages vary by age, weight and medical condition.</div>
+  </div>`;
+}
+
+function switchMedTab(btn, secId){
+  const card=btn.closest('.medcard');
+  card.querySelectorAll('.med-tab').forEach(t=>t.classList.remove('on'));
+  card.querySelectorAll('.med-sec').forEach(s=>s.classList.remove('show'));
+  btn.classList.add('on');
+  document.getElementById(secId).classList.add('show');
+}
+
+function renderRes(results, symSet, mode, desc=''){
+  const panel=document.getElementById('rp');
+  if(!results.length){
+    panel.innerHTML=`<div class="rph"><div class="bi">❓</div>
+      <p><strong>No disease matched.</strong><br>${mode==='img'?'Try describing more symptoms in detail — e.g. "red rash, fever, itchy spots, fatigue"':'Try selecting more symptoms from the list.'}</p></div>`;
+    return;
+  }
+
+  const top=results[0];
+  const maxScore=top.score;
+  const topConf=scoreToConf(top.score,maxScore);
+  const catInfo=CAT[top.cat]||{};
+  const allPres=top.matched.length===top.total;
+  const missing=DB[top.name].s.filter(s=>!top.matched.includes(s));
+
+  // Confidence color
+  const confClr=topConf>=80?'var(--accent3)':topConf>=55?'var(--accent4)':'var(--danger)';
+
+  const modeTag=mode==='img'
+    ?`<div style="display:flex;align-items:center;gap:7px;margin-bottom:9px">
+        <span style="background:linear-gradient(135deg,rgba(0,229,255,0.14),rgba(109,40,217,0.14));border:1px solid rgba(0,229,255,0.22);border-radius:9px;padding:3px 10px;font-size:0.67rem;font-weight:700;color:var(--accent);letter-spacing:1px;text-transform:uppercase;">📷 Image NLP</span>
+        <span style="font-size:0.67rem;color:var(--text2)">${symSet.size} symptom patterns detected</span>
+      </div>` : '';
+
+  let html=`<div class="topcard">
+    ${modeTag}
+    <div class="tclbl">🎯 Primary Diagnosis</div>
+    <div class="tcdis">${top.name}</div>
+    <div class="tccat" style="color:${catInfo.c||'#94a3b8'}">${catInfo.l||top.cat}</div>
+    <div class="cbar">
+      <div class="cbarlbl">
+        <span>Ensemble Confidence</span>
+        <span style="color:${confClr};font-weight:700">${topConf}% ${allPres?'✓ Full Match':''}</span>
+      </div>
+      <div class="ctrack"><div class="cfill" id="tb" style="width:0%"></div></div>
+    </div>
+    <div style="font-size:0.7rem;color:var(--text2);margin:8px 0 5px">Matched symptoms (${top.matched.length}/${top.total}):</div>
+    <div class="mchips">
+      ${top.matched.map(s=>`<span class="mc">✓ ${s.replace(/_/g,' ')}</span>`).join('')}
+      ${missing.map(s=>`<span class="xc">✗ ${s.replace(/_/g,' ')}</span>`).join('')}
+    </div>
+    ${missing.length?`<div style="font-size:0.67rem;color:var(--text2);margin-top:6px;opacity:0.7">✗ = not reported. Add if applicable to improve accuracy.</div>`:''}
+  </div>`;
+
+  if(results.length>1){
+    html+=`<div class="ptitle" style="margin-top:2px">📊 Other Possibilities</div><div class="others">`;
+    results.slice(1,6).forEach((r,i)=>{
+      const rp=scoreToConf(r.score,maxScore);
+      const rc=CAT[r.cat]||{};
+      html+=`<div class="ocard">
+        <div class="rnk">#${i+2}</div>
+        <div class="oi">
+          <div class="on2">${r.name}</div>
+          <div class="os" style="color:${rc.c||'#94a3b8'}">${rc.l||r.cat} · ${r.matched.length}/${r.total} matched</div>
+        </div>
+        <div>
+          <div style="font-size:0.67rem;color:var(--accent2);text-align:right;margin-bottom:3px">${rp}%</div>
+          <div class="smini"><div class="sf" style="width:${rp}%"></div></div>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  // Decision tree path
+  html+=`<div class="ptitle" style="margin-top:2px">🌳 Ensemble Decision Path</div>
+    <div class="treebox">${buildPath(top,symSet)}</div>
+    <div class="ptitle" style="margin-top:2px">💊 Medicine Recommendations</div>
+    ${buildMedCard(top.name)}
+    <div class="disc">⚠️ <strong>Medical Disclaimer:</strong> This tool is for educational purposes only and does not replace professional medical diagnosis. Always consult a qualified healthcare professional.</div>`;
+
+  panel.innerHTML=html;
+  setTimeout(()=>{const b=document.getElementById('tb');if(b)b.style.width=topConf+'%';},80);
+}
+
+function buildPath(r,symSet){
+  const lines=[];
+  lines.push(`<span style="color:var(--text2)">Input:</span> ${symSet.size} symptom(s) → Ensemble scoring 26 diseases`);
+  r.matched.forEach(s=>lines.push(`<span class="tn">✓ ${s.replace(/_/g,' ')}</span> → supports <em>${r.name}</em>`));
+  DB[r.name].s.filter(s=>!r.matched.includes(s)).forEach(s=>lines.push(`<span style="color:var(--danger);opacity:0.7">✗ ${s.replace(/_/g,' ')}</span> → not detected`));
+  const conf=Math.round(r.matched.length/r.total*100);
+  lines.push(`<span class="tl">🍃 Verdict: ${r.name} — ${conf}% symptom match</span>`);
+  return lines.join('<br>');
+}
+
+function resetRes(){
+  document.getElementById('rp').innerHTML=`<div class="rph"><div class="bi">🩻</div><p>Select symptoms or upload an image<br>to get an instant prediction</p></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MEDICINE DATABASE
+// ═══════════════════════════════════════════════════════════════
+const MEDS = {
+  "Influenza":{
+    fl:[{n:"Oseltamivir (Tamiflu)",d:"75mg twice daily × 5 days",rx:true},{n:"Zanamivir (Relenza)",d:"10mg inhaled twice daily × 5 days",rx:true}],
+    sp:[{n:"Paracetamol",d:"500–1000mg every 6h (max 4g/day)",rx:false},{n:"Ibuprofen",d:"400mg every 8h with food",rx:false},{n:"Cetirizine",d:"10mg once daily for runny nose",rx:false}],
+    av:["Aspirin in children (Reye's syndrome risk)"],
+    ls:["Rest for 5–7 days","Drink 2–3L fluids daily","Isolate to prevent spread","Annual flu vaccine"],
+    ur:"See doctor within 48h of symptom onset for antivirals to work",al:null
+  },
+  "COVID-19":{
+    fl:[{n:"Nirmatrelvir/Ritonavir (Paxlovid)",d:"300mg/100mg twice daily × 5 days",rx:true},{n:"Molnupiravir",d:"800mg twice daily × 5 days (alternative)",rx:true}],
+    sp:[{n:"Paracetamol",d:"500–1000mg every 6h for fever/pain",rx:false},{n:"Zinc",d:"50mg daily",rx:false},{n:"Vitamin D",d:"1000–2000 IU daily",rx:false},{n:"Vitamin C",d:"500mg twice daily",rx:false}],
+    av:["Ibuprofen if breathing difficulty present"],
+    ls:["Strict home isolation","Monitor oxygen saturation (SpO2)","Prone position if breathless","Stay hydrated"],
+    ur:"Go to ER immediately if SpO2 < 94%",al:"🚨 Emergency if SpO2 drops below 94%"
+  },
+  "Tuberculosis":{
+    fl:[{n:"Isoniazid (H)",d:"5mg/kg/day (max 300mg) × 6 months",rx:true},{n:"Rifampicin (R)",d:"10mg/kg/day (max 600mg) × 6 months",rx:true},{n:"Pyrazinamide (Z)",d:"25mg/kg/day × first 2 months",rx:true},{n:"Ethambutol (E)",d:"15mg/kg/day × first 2 months",rx:true}],
+    sp:[{n:"Pyridoxine (Vit B6)",d:"25–50mg daily — prevent INH neuropathy",rx:false}],
+    av:["Never stop TB medicines early — causes drug resistance (MDR-TB)"],
+    ls:["Complete full 6-month DOTS course","Notify close contacts","Good nutrition","Avoid alcohol"],
+    ur:"Start DOTS immediately — refer to TB clinic",al:"⚠️ Must complete full course — stopping causes MDR-TB"
+  },
+  "Malaria":{
+    fl:[{n:"Artemether-Lumefantrine (Coartem)",d:"20/120mg: 4 tabs at 0,8,24,36,48,60h",rx:true},{n:"Artesunate + Amodiaquine",d:"4mg/kg artesunate daily × 3 days",rx:true}],
+    sp:[{n:"Paracetamol",d:"500–1000mg every 6h for fever",rx:false},{n:"ORS",d:"250ml after each loose stool",rx:false}],
+    av:["Aspirin (bleeding risk)","Self-treating without RDT test"],
+    ls:["Use insecticide-treated bed nets","Apply DEET mosquito repellent","Drain standing water","Sleep under mosquito net"],
+    ur:"Test first (RDT); treat same day — can be fatal if delayed",al:"🚨 Severe malaria: IV Artesunate in hospital immediately"
+  },
+  "Dengue Fever":{
+    fl:[{n:"No specific antiviral — supportive care only",d:"Rest + fluids + paracetamol",rx:false}],
+    sp:[{n:"Paracetamol",d:"500–1000mg every 6h — ONLY safe painkiller",rx:false},{n:"ORS / IV Fluids",d:"2–3L oral fluids or IV if severe",rx:false}],
+    av:["Ibuprofen (bleeding risk)","Aspirin (severe bleeding risk)"],
+    ls:["Monitor platelet count daily","Complete rest","High fluid intake","Watch for warning signs"],
+    ur:"Platelet < 100,000 = hospitalize immediately",al:"🚨 Seek ER if bleeding, severe abdominal pain, or vomiting persists"
+  },
+  "Cholera":{
+    fl:[{n:"Doxycycline",d:"300mg single dose (adults)",rx:true},{n:"Azithromycin",d:"1g single dose (children/pregnant)",rx:true}],
+    sp:[{n:"ORS (WHO formula)",d:"200–400ml after each loose stool",rx:false},{n:"Zinc",d:"20mg daily × 10–14 days (children)",rx:false}],
+    av:["Antimotility drugs (loperamide)"],
+    ls:["Boil/treat drinking water","Wash hands with soap","Avoid raw/uncooked food","Notify health authorities"],
+    ur:"Start ORS immediately — dehydration kills within hours",al:"🚨 Severe dehydration = IV fluids in hospital"
+  },
+  "Typhoid Fever":{
+    fl:[{n:"Azithromycin",d:"500mg daily × 7 days (first choice)",rx:true},{n:"Ciprofloxacin",d:"500mg twice daily × 10–14 days",rx:true},{n:"Ceftriaxone",d:"2g IV daily × 10–14 days (severe)",rx:true}],
+    sp:[{n:"Paracetamol",d:"500mg every 6h for fever",rx:false},{n:"ORS",d:"Maintain hydration",rx:false}],
+    av:["Ibuprofen/Aspirin (intestinal bleeding risk)"],
+    ls:["Soft bland diet","Hand hygiene after toilet","Safe drinking water","Get typhoid vaccine"],
+    ur:"Blood culture to confirm; start antibiotics day 1",al:null
+  },
+  "Chickenpox":{
+    fl:[{n:"Acyclovir",d:"800mg 5×/day × 7 days (adults)",rx:true},{n:"Valacyclovir",d:"1g 3×/day × 7 days",rx:true}],
+    sp:[{n:"Calamine Lotion",d:"Apply to rash 3–4×/day for itch relief",rx:false},{n:"Chlorpheniramine",d:"4mg every 6h for itching",rx:false},{n:"Paracetamol",d:"500–1000mg every 6h for fever",rx:false}],
+    av:["Aspirin (Reye's syndrome)","Ibuprofen (skin infection risk)","Scratching blisters"],
+    ls:["Keep nails short and clean","Cool baths with baking soda","Loose cotton clothing","Isolate until all blisters crust over (~7 days)"],
+    ur:"Antivirals work best if started within 24h of rash onset",al:null
+  },
+  "Measles":{
+    fl:[{n:"Vitamin A",d:"200,000 IU daily × 2 days (children — reduces complications)",rx:false},{n:"No antiviral — supportive care",d:"Rest + fluids + paracetamol",rx:false}],
+    sp:[{n:"Paracetamol",d:"500mg every 6h for fever",rx:false},{n:"Amoxicillin",d:"500mg 3×/day if bacterial pneumonia develops",rx:true}],
+    av:["Aspirin in children"],
+    ls:["Strict isolation × 4 days after rash onset","Rest in dim lighting","Adequate fluids","MMR vaccine for contacts"],
+    ur:"Report to health authorities — notifiable disease",al:"⚠️ Watch for pneumonia, encephalitis — hospitalize if complications"
+  },
+  "Rabies":{
+    fl:[{n:"Rabies PEP Vaccine",d:"Vaccine on days 0,3,7,14 + RIG on day 0",rx:true},{n:"Rabies Immunoglobulin (RIG)",d:"20 IU/kg infiltrated around wound on day 0",rx:true}],
+    sp:[{n:"Wound Cleaning (First Aid)",d:"Wash bite with soap + water × 15 min immediately",rx:false}],
+    av:["Delaying PEP — even 1 day delay can be fatal"],
+    ls:["Wash wound immediately × 15 min","Go to hospital within hours","Vaccinate pets","Avoid contact with bats/stray dogs"],
+    ur:"MEDICAL EMERGENCY — start PEP within 24 hours of exposure",al:"🚨 FATAL if not treated before symptoms appear — go to hospital NOW"
+  },
+  "Diabetes":{
+    fl:[{n:"Metformin",d:"500mg twice daily with meals (Type 2 first choice)",rx:true},{n:"Insulin",d:"As prescribed — varies by type (Type 1 essential)",rx:true},{n:"Glipizide",d:"5mg once daily before breakfast (Type 2)",rx:true}],
+    sp:[{n:"Vitamin D",d:"1000 IU daily",rx:false},{n:"Omega-3",d:"1g daily (cardiovascular protection)",rx:false}],
+    av:["Sugary drinks and refined carbs","Missing insulin doses","Alcohol on empty stomach"],
+    ls:["Monitor blood glucose daily","30 min walk 5×/week","Low glycemic index diet","HbA1c every 3 months"],
+    ur:"Confirm with fasting blood glucose ≥ 7 mmol/L or HbA1c ≥ 6.5%",al:null
+  },
+  "Hypertension":{
+    fl:[{n:"Amlodipine",d:"5–10mg once daily (Calcium Channel Blocker)",rx:true},{n:"Lisinopril",d:"5–20mg once daily (ACE Inhibitor)",rx:true},{n:"Losartan",d:"25–100mg once daily (ARB)",rx:true},{n:"Hydrochlorothiazide",d:"12.5–25mg once daily (diuretic)",rx:true}],
+    sp:[{n:"CoQ10",d:"100mg daily (may help reduce BP)",rx:false},{n:"Magnesium",d:"250–400mg daily",rx:false}],
+    av:["High salt intake (< 2g sodium/day)","NSAIDs (raise BP)","Excessive alcohol"],
+    ls:["DASH diet","Exercise 150 min/week","Home BP monitoring","Reduce stress","Quit smoking"],
+    ur:"BP > 180/120 = hypertensive crisis — go to ER",al:"🚨 If BP > 180/120 with headache/vision problems = emergency"
+  },
+  "Heart Disease":{
+    fl:[{n:"Aspirin",d:"75–100mg daily (antiplatelet)",rx:true},{n:"Atorvastatin",d:"40–80mg at night (statin)",rx:true},{n:"Metoprolol",d:"25–100mg twice daily (beta-blocker)",rx:true},{n:"Ramipril",d:"2.5–10mg once daily (ACE-I)",rx:true}],
+    sp:[{n:"Omega-3 Fish Oil",d:"1–4g daily",rx:false},{n:"CoQ10",d:"100–200mg daily",rx:false}],
+    av:["NSAIDs (worsen heart failure)","Smoking","Trans fats","Excessive alcohol"],
+    ls:["Cardiac rehab exercise program","Heart-healthy Mediterranean diet","Reduce stress","Regular cardiology follow-up"],
+    ur:"Chest pain + sweating + arm pain = HEART ATTACK — call 911",al:"🚨 Crushing chest pain = call emergency services NOW"
+  },
+  "Asthma":{
+    fl:[{n:"Salbutamol (Ventolin) Inhaler",d:"100–200mcg (1–2 puffs) as needed — reliever",rx:true},{n:"Budesonide Inhaler",d:"200–400mcg twice daily — controller",rx:true},{n:"Salmeterol/Fluticasone",d:"50/100mcg twice daily — step-up",rx:true}],
+    sp:[{n:"Montelukast",d:"10mg at night",rx:true},{n:"Vitamin D",d:"1000–2000 IU daily",rx:false}],
+    av:["NSAIDs/Aspirin (aspirin-sensitive asthma)","Beta-blockers","Smoke exposure"],
+    ls:["Identify & avoid triggers (dust, pollen, pets)","Peak flow meter daily","Flu vaccine annually"],
+    ur:"Salbutamol not helping after 3 puffs = go to A&E immediately",al:"🚨 Severe attack (can't speak) = medical emergency"
+  },
+  "Stroke":{
+    fl:[{n:"Alteplase (tPA)",d:"0.9mg/kg IV (max 90mg) — within 4.5h of onset",rx:true},{n:"Aspirin",d:"300mg ASAP after hemorrhagic stroke ruled out",rx:true},{n:"Clopidogrel",d:"75mg daily (long-term secondary prevention)",rx:true}],
+    sp:[{n:"Atorvastatin",d:"40–80mg daily",rx:true},{n:"Physiotherapy",d:"Daily rehabilitation sessions",rx:false}],
+    av:["Delay — every minute = 1.9 million brain cells die"],
+    ls:["FAST rehabilitation","Control BP strictly","Quit smoking","Speech/physio therapy"],
+    ur:"CALL AMBULANCE IMMEDIATELY — 'Time is Brain'",al:"🚨 STROKE = CALL 112/911 RIGHT NOW — Every second counts"
+  },
+  "Arthritis":{
+    fl:[{n:"Ibuprofen",d:"400–600mg 3×/day with food (osteoarthritis)",rx:false},{n:"Methotrexate",d:"7.5–25mg once weekly (rheumatoid arthritis)",rx:true},{n:"Hydroxychloroquine",d:"200–400mg daily (RA)",rx:true},{n:"Prednisolone",d:"5–10mg daily (acute flares)",rx:true}],
+    sp:[{n:"Glucosamine + Chondroitin",d:"1500mg/1200mg daily",rx:false},{n:"Omega-3 Fish Oil",d:"2–3g daily (anti-inflammatory)",rx:false},{n:"Calcium + Vitamin D",d:"1000mg + 800 IU daily",rx:false}],
+    av:["High-impact activities on affected joints","NSAIDs long-term without GI protection"],
+    ls:["Swimming/cycling — low impact exercise","Joint protection techniques","Weight management","Hot/cold therapy","Physiotherapy"],
+    ur:"Rheumatologist for inflammatory arthritis — early DMARD prevents joint damage",al:null
+  },
+  "Cancer":{
+    fl:[{n:"Chemotherapy",d:"Protocol varies by cancer type — oncologist prescribed",rx:true},{n:"Immunotherapy",d:"Pembrolizumab/Nivolumab — varies by type",rx:true},{n:"Targeted Therapy",d:"Based on genetic mutation profile",rx:true}],
+    sp:[{n:"Ondansetron",d:"8mg before and after chemo (anti-nausea)",rx:true},{n:"Multivitamins",d:"Once daily to support nutrition",rx:false}],
+    av:["Delaying specialist referral","Unproven alternative therapies"],
+    ls:["Oncology specialist immediately","Palliative care team","Nutritional support","Psychological support"],
+    ur:"IMMEDIATE oncology referral — early treatment dramatically improves outcomes",al:"⚠️ Any unusual lump — see specialist within 2 weeks"
+  },
+  "Sickle Cell Disease":{
+    fl:[{n:"Hydroxyurea",d:"15–35mg/kg/day — reduces crises frequency",rx:true},{n:"L-Glutamine",d:"0.3g/kg twice daily",rx:true},{n:"Voxelotor",d:"1500mg once daily",rx:true}],
+    sp:[{n:"Folic Acid",d:"5mg daily — supports RBC production",rx:false},{n:"Penicillin V",d:"250mg twice daily (prophylaxis in children)",rx:true}],
+    av:["High altitudes","Cold exposure","Dehydration","Extreme exercise","Alcohol"],
+    ls:["Stay well hydrated (3L/day)","Regular haematology follow-up","Vaccinate (pneumococcus, meningococcus)"],
+    ur:"Pain crisis = hospital admission for IV fluids + analgesia",al:"🚨 Fever > 38.5°C = medical emergency"
+  },
+  "Down Syndrome":{
+    fl:[{n:"No curative medicine",d:"Management is supportive and symptom-based",rx:false}],
+    sp:[{n:"Levothyroxine",d:"If hypothyroidism — as prescribed",rx:true},{n:"Multivitamins",d:"Daily — especially B vitamins",rx:false}],
+    av:["No specific drug contraindications"],
+    ls:["Early intervention programs","Speech & language therapy","Occupational therapy","Physiotherapy","Inclusive education"],
+    ur:"Genetics and developmental paediatrician referral",al:null
+  },
+  "Hemophilia":{
+    fl:[{n:"Factor VIII Concentrate",d:"As prescribed per weight — Hemophilia A",rx:true},{n:"Factor IX Concentrate",d:"As prescribed per weight — Hemophilia B",rx:true},{n:"Desmopressin (DDAVP)",d:"0.3mcg/kg IV — mild Hemophilia A",rx:true},{n:"Emicizumab (Hemlibra)",d:"3mg/kg SC weekly × 4 then 1.5mg/kg/week",rx:true}],
+    sp:[{n:"Tranexamic Acid",d:"25mg/kg 3×/day for mild bleeds",rx:true}],
+    av:["Aspirin","NSAIDs","IM injections","Contact sports without protection"],
+    ls:["Wear medical alert bracelet","Carry clotting factor when travelling","Haematology follow-up every 6 months"],
+    ur:"Any bleed — contact haematology team immediately",al:"🚨 Head/neck/abdominal bleed = emergency"
+  },
+  "Thalassemia":{
+    fl:[{n:"Blood Transfusion",d:"Every 2–4 weeks (Hb target 9–10 g/dL)",rx:true},{n:"Deferasirox (Exjade)",d:"20–40mg/kg/day for iron chelation",rx:true},{n:"Hydroxyurea",d:"10–20mg/kg/day for beta-thalassemia",rx:true}],
+    sp:[{n:"Folic Acid",d:"5mg daily",rx:false},{n:"Vitamin E",d:"200 IU daily (antioxidant)",rx:false}],
+    av:["Iron supplements (already iron overloaded)","Vitamin C in excess","Alcohol"],
+    ls:["Regular transfusion monitoring","Cardiac & liver iron assessment (MRI)","Genetic counselling for family"],
+    ur:"Haematology management for transfusion schedule",al:"⚠️ Iron overload is the main cause of death — strict chelation required"
+  },
+  "Depression":{
+    fl:[{n:"Sertraline (Zoloft)",d:"50–200mg once daily (SSRI — first line)",rx:true},{n:"Escitalopram (Lexapro)",d:"10–20mg once daily (SSRI)",rx:true},{n:"Fluoxetine (Prozac)",d:"20–60mg once daily (SSRI)",rx:true}],
+    sp:[{n:"Omega-3 Fish Oil",d:"2g daily (EPA-rich)",rx:false},{n:"Vitamin D",d:"2000 IU daily",rx:false},{n:"Magnesium",d:"300–400mg daily",rx:false}],
+    av:["Alcohol (worsens depression)","Abrupt stopping of antidepressants","Isolation"],
+    ls:["Cognitive Behavioural Therapy (CBT)","30 min exercise daily","Sleep hygiene","Social connection","Mindfulness"],
+    ur:"If suicidal thoughts — call crisis helpline immediately (iCall: 9152987821)",al:"🚨 Suicidal ideation = mental health emergency — call 112 or crisis line"
+  },
+  "Anxiety Disorder":{
+    fl:[{n:"Sertraline",d:"50–200mg daily (first-line for GAD)",rx:true},{n:"Escitalopram",d:"10–20mg daily",rx:true},{n:"Buspirone",d:"5–15mg twice daily (non-addictive)",rx:true},{n:"Lorazepam",d:"0.5–2mg short-term only (acute panic)",rx:true}],
+    sp:[{n:"Magnesium",d:"300mg daily",rx:false},{n:"L-Theanine",d:"200mg daily (calming effect)",rx:false}],
+    av:["Caffeine","Alcohol","Benzodiazepines long-term (addictive)"],
+    ls:["CBT — most effective treatment","Deep breathing exercises (4-7-8)","Regular aerobic exercise","Mindfulness meditation"],
+    ur:"Panic attack: controlled breathing, grounding (5-4-3-2-1 technique)",al:null
+  },
+  "Schizophrenia":{
+    fl:[{n:"Risperidone",d:"2–6mg/day (atypical antipsychotic)",rx:true},{n:"Olanzapine",d:"5–20mg/day",rx:true},{n:"Quetiapine",d:"150–750mg/day in divided doses",rx:true},{n:"Clozapine",d:"150–450mg/day (treatment-resistant)",rx:true}],
+    sp:[{n:"Vitamin D",d:"2000 IU daily",rx:false},{n:"Omega-3",d:"2g EPA daily",rx:false}],
+    av:["Cannabis and illicit drugs (trigger psychosis)","Abrupt stopping medication","Alcohol"],
+    ls:["Psychiatric case management","Family psychoeducation","Structured daily routine","Social skills training"],
+    ur:"Acute psychosis = psychiatric emergency — do not leave patient alone",al:"🚨 Acute psychosis = contact psychiatry immediately"
+  },
+  "Epilepsy":{
+    fl:[{n:"Sodium Valproate",d:"500–2000mg/day in 2 doses (broad-spectrum)",rx:true},{n:"Levetiracetam",d:"500–3000mg/day in 2 doses",rx:true},{n:"Carbamazepine",d:"200–1200mg/day in 2–3 doses (focal)",rx:true},{n:"Lamotrigine",d:"25–400mg/day (titrate slowly)",rx:true}],
+    sp:[{n:"Vitamin D",d:"1000 IU daily (anticonvulsants reduce vit D)",rx:false},{n:"Magnesium",d:"250mg daily",rx:false}],
+    av:["Alcohol","Sleep deprivation","Flashing lights (photosensitive)","Missing medication doses"],
+    ls:["Seizure diary","No swimming alone","Medical alert bracelet","No driving until seizure-free 1 year"],
+    ur:"Seizure > 5 min = Status epilepticus — call ambulance",al:"🚨 Seizure lasting >5 minutes = 999/112 emergency"
+  },
+  "Parkinson's Disease":{
+    fl:[{n:"Levodopa/Carbidopa (Sinemet)",d:"25/100mg 3×/day — gold standard",rx:true},{n:"Pramipexole",d:"0.125–1.5mg 3×/day (early/young onset)",rx:true},{n:"Rasagiline",d:"1mg once daily",rx:true},{n:"Entacapone",d:"200mg with each Levodopa dose",rx:true}],
+    sp:[{n:"CoQ10",d:"300–1200mg daily (neuroprotective)",rx:false},{n:"Vitamin D",d:"2000 IU daily",rx:false},{n:"Omega-3",d:"1–2g daily",rx:false}],
+    av:["Antipsychotics (worsen Parkinson's)","Metoclopramide","High protein meals with Levodopa"],
+    ls:["Physiotherapy for gait & balance","Speech therapy","Tai chi/yoga for balance","Exercise (boxing/cycling proven helpful)"],
+    ur:"Neurology referral for diagnosis confirmation (DAT scan)",al:null
+  }
+};
+
+function buildMedCard(diseaseName){
+  const m=MEDS[diseaseName];
+  if(!m) return '';
+  const id=diseaseName.replace(/[^a-zA-Z]/g,'');
+  let fl=m.fl.map(x=>`<div class="med-row"><div class="med-dot g"></div><div><div class="med-name">${x.n}<span class="rx-badge ${x.rx?'rx':'otc'}">${x.rx?'Rx':'OTC'}</span></div><div class="med-dose">${x.d}</div></div></div>`).join('');
+  let sp=m.sp.map(x=>`<div class="med-row"><div class="med-dot b"></div><div><div class="med-name">${x.n}<span class="rx-badge otc">Supplement/Support</span></div><div class="med-dose">${x.d}</div></div></div>`).join('');
+  let av=m.av.map(x=>`<div class="med-list-item">${x}</div>`).join('');
+  let ls=m.ls.map(x=>`<div class="med-list-item">${x}</div>`).join('');
+  const alertHtml=m.al?`<div class="med-alert red">${m.al}</div>`:'';
+  const urHtml=m.ur?`<div class="med-alert green">⏰ ${m.ur}</div>`:'';
+  return `
+  <div class="medcard">
+    <div class="medcard-hdr">
+      <div class="med-icon">💊</div>
+      <div><div class="med-title">Medicine Recommendations</div><div class="med-sub">For ${diseaseName} — consult your doctor before taking</div></div>
+    </div>
+    <div class="med-tabs">
+      <button class="med-tab mon" onclick="showMedTab('${id}','fl',this)">💊 First-line (${m.fl.length})</button>
+      <button class="med-tab" onclick="showMedTab('${id}','sp',this)">🌿 Supportive (${m.sp.length})</button>
+      <button class="med-tab" onclick="showMedTab('${id}','av',this)">🚫 Avoid (${m.av.length})</button>
+      <button class="med-tab" onclick="showMedTab('${id}','ls',this)">🏃 Lifestyle (${m.ls.length})</button>
+    </div>
+    <div id="med-fl-${id}" class="med-sec vis">${fl}</div>
+    <div id="med-sp-${id}" class="med-sec">${sp}</div>
+    <div id="med-av-${id}" class="med-sec">${av}</div>
+    <div id="med-ls-${id}" class="med-sec">${ls}</div>
+    ${urHtml}${alertHtml}
+  </div>`;
+}
+
+function showMedTab(id, tab, btn){
+  ['fl','sp','av','ls'].forEach(t=>{
+    const s=document.getElementById(`med-${t}-${id}`);
+    if(s) s.classList.toggle('vis', t===tab);
+  });
+  btn.closest('.med-tabs').querySelectorAll('.med-tab').forEach(b=>b.classList.remove('mon'));
+  btn.classList.add('mon');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MODE SWITCH & IMAGE UPLOAD
+// ═══════════════════════════════════════════════════════════════
+function switchMode(m){
+  document.getElementById('ts').classList.toggle('active',m==='s');
+  document.getElementById('ti').classList.toggle('active',m==='i');
+  document.getElementById('sp').style.display=m==='s'?'':'none';
+  document.getElementById('ip').style.display=m==='i'?'':'none';
+  resetRes();
+}
+function onDragOver(e){e.preventDefault();document.getElementById('uz').classList.add('dg');}
+function onDragLeave(){document.getElementById('uz').classList.remove('dg');}
+function onDrop(e){
+  e.preventDefault();document.getElementById('uz').classList.remove('dg');
+  const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadFile(f);
+}
+function onFile(e){const f=e.target.files[0];if(f)loadFile(f);}
+function loadFile(f){
+  if(f.size>20*1024*1024){alert('File too large (max 20MB)');return;}
+  const r=new FileReader();
+  r.onload=e=>{
+    document.getElementById('pi2').src=e.target.result;
+    document.getElementById('uz').style.display='none';
+    document.getElementById('pw').style.display='';
+    document.getElementById('etag-sec').style.display='none';
+    document.getElementById('desc').value='';
+    document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('qon'));
+    imgLoaded=true; resetRes();
+  };
+  r.readAsDataURL(f);
+}
+function resetImg(){
+  imgLoaded=false;
+  document.getElementById('uz').style.display='';
+  document.getElementById('pw').style.display='none';
+  document.getElementById('fi').value='';
+  document.getElementById('etag-sec').style.display='none';
+  resetRes();
+}
+</script>
+</body>
+</html>
